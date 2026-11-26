@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- [PWA] 홈 화면 앱 설정 -->
+<meta name="theme-color" content="#ff4d94">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="할일점수">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<title>우리집 할 일 점수</title>
+<style>
+:root{--bg:#f6f2f4;--surface:#fff;--text:#1d1b20;--muted:#6b6670;--line:#e4dde2;--green:#16934f;--greenbg:#e1f6ea;--use:#7a3ff0;--usebg:#eee6ff;--red:#cf3b42;--redbg:#fde8e9;--pa:#5a5ae0;--accent:#ff4d94;--ink:#111;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16141a;--surface:#221f28;--text:#f4f1f7;--muted:#a49eaf;--line:#3b3644;--green:#4cd68a;--greenbg:#173a27;--use:#b79cff;--usebg:#2a2145;--red:#ff8a90;--redbg:#3f1d20;--pa:#6a6af2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#16141a;--surface:#221f28;--text:#f4f1f7;--muted:#a49eaf;--line:#3b3644;--green:#4cd68a;--greenbg:#173a27;--use:#b79cff;--usebg:#2a2145;--red:#ff8a90;--redbg:#3f1d20;--pa:#6a6af2;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:manipulation;overflow:hidden;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:disabled{opacity:.35;cursor:default}
+#app{height:100%;display:flex;flex-direction:column;gap:12px;padding:12px 16px}
+.top{display:flex;align-items:center;gap:14px}
+.datebox{display:flex;align-items:center;gap:8px;min-width:310px}
+.nav{width:60px;height:60px;border-radius:18px;background:var(--surface);border:2px solid var(--line);font-size:24px}
+.dt{font-size:24px;font-weight:800}.dw{font-size:22px;color:var(--muted);font-weight:700}
+.tabs{flex:1;display:flex;gap:12px}
+.tab{flex:1;height:84px;border-radius:24px;background:var(--surface);border:4px solid var(--c);display:flex;align-items:center;justify-content:center;gap:14px;font-size:34px;font-weight:900}
+.tab small{font-size:26px;font-weight:800}
+.tab.on{background:var(--c);color:var(--ci);box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.pbtn{width:84px;height:84px;border-radius:24px;background:var(--surface);border:2px solid var(--line);font-size:18px;font-weight:800;line-height:1.3}
+.main{flex:1;min-height:0;display:flex;gap:16px}
+.tasks{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:14px;align-content:start;padding:4px 4px 16px}
+.card{min-height:108px;border-radius:26px;background:var(--surface);border:3px solid var(--line);display:flex;align-items:center;gap:16px;padding:14px 18px;text-align:left;width:100%;font-size:30px;font-weight:800}
+.card .em{font-size:54px}.card .tt{flex:1}.card .pt{font-size:22px;color:var(--muted)}
+.ck{width:68px;height:68px;border-radius:50%;border:5px solid var(--line);display:grid;place-items:center;font-size:40px;font-weight:900;color:transparent;flex:none}
+.card.done{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.card.done .pt{color:var(--ink);opacity:.8}
+.card.done .ck{background:var(--ink);border-color:var(--ink);color:var(--accent)}
+.card.ro{cursor:default}
+.pop{animation:pop .5s}
+@keyframes pop{30%{transform:scale(1.06)}60%{transform:scale(.97)}}
+.empty{grid-column:1/-1;text-align:center;font-size:34px;font-weight:800;color:var(--muted);padding:60px 0}
+.side{width:290px;display:flex;flex-direction:column;gap:12px}
+.box{background:var(--surface);border:2px solid var(--line);border-radius:26px;padding:18px;text-align:center}
+.box .nm{font-size:24px;font-weight:800;color:var(--muted)}
+.box .sc{font-size:72px;font-weight:900;color:var(--accent);line-height:1.1}
+.bar{height:22px;border-radius:12px;background:var(--line);overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.hint{font-size:21px;font-weight:700}
+.sb{height:68px;border-radius:20px;background:var(--surface);border:2px solid var(--line);font-size:24px;font-weight:800}
+.past{background:var(--usebg);color:var(--use);border-radius:18px;padding:12px;font-size:20px;font-weight:800;text-align:center}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:20;padding:calc(20px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))}
+.ov.t{z-index:30}
+.sheet{background:var(--surface);border-radius:28px;padding:22px;width:min(560px,100%);max-height:100%;overflow:auto}
+.sheet.w{width:min(980px,100%)}
+.sheet h2,.sheet h3{margin:0 0 12px;font-size:28px}
+.hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.hd h2{margin:0}
+.btn{min-height:60px;padding:0 24px;border-radius:18px;background:var(--pa);color:#fff;font-size:22px;font-weight:800}
+.btn.g{background:var(--line);color:var(--text)}.btn.r{background:var(--redbg);color:var(--red)}
+.row{display:flex;gap:12px;justify-content:flex-end;margin-top:18px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.chip{min-height:60px;padding:0 22px;border-radius:30px;background:var(--bg);border:3px solid var(--line);font-size:22px;font-weight:800}
+.chip.on{background:var(--pa);border-color:var(--pa);color:#fff}
+.dots{display:flex;gap:16px;justify-content:center;margin:14px}
+.dots i{width:26px;height:26px;border-radius:50%;border:3px solid var(--pa)}.dots i.f{background:var(--pa)}
+.shake{animation:sh .4s}@keyframes sh{25%{transform:translateX(-12px)}75%{transform:translateX(12px)}}
+.pad{display:grid;grid-template-columns:repeat(3,92px);gap:12px;justify-content:center}
+.pad button{height:80px;border-radius:22px;font-size:34px;font-weight:800;background:var(--bg);border:2px solid var(--line)}
+.ctr{text-align:center}.err{color:var(--red);font-weight:800;font-size:20px;height:26px}
+.list{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+.li{display:flex;align-items:center;gap:14px;background:var(--bg);border-radius:20px;padding:10px 14px}
+.li .em{font-size:42px}.li .tt{flex:1;font-size:24px}.li small{display:block;font-size:19px;color:var(--muted)}
+.li .btn{min-height:60px;padding:0 16px;font-size:20px}
+label{display:block;font-size:21px;font-weight:800;margin-top:14px;color:var(--muted)}
+input{font:inherit;font-size:26px;padding:10px 14px;min-height:60px;border-radius:16px;border:3px solid var(--line);background:var(--bg);color:var(--text);width:100%;user-select:text;-webkit-user-select:text}
+.step{display:flex;gap:10px;align-items:center}.step input{width:110px;text-align:center}.step button{width:60px;height:60px;border-radius:16px;background:var(--line);font-size:30px;font-weight:800}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pk{width:60px;height:60px;border-radius:16px;background:var(--bg);font-size:32px}
+.bal{font-size:34px;font-weight:900;margin:8px 0}
+.rg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rw{border-radius:22px;background:var(--bg);border:3px solid var(--line);padding:14px;min-height:130px;font-size:22px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:4px}
+.rw .em{font-size:46px}.rw span{color:var(--use)}
+.rimg{width:56px;height:76px;object-fit:cover;border-radius:8px;border:2px solid var(--line)}.rw .rimg{width:72px;height:98px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.cal .dh{text-align:center;font-weight:800;color:var(--muted);font-size:20px}
+.cd{min-height:84px;border-radius:14px;background:var(--bg);border:2px solid var(--line);padding:6px 8px;text-align:left;display:flex;flex-direction:column;gap:2px;font-size:18px}.cd b{font-size:20px}.cd.td{border:4px solid var(--accent)}.cd.ft{opacity:.35}.cd .e{color:var(--green);font-size:21px;font-weight:900}.cd .ic{font-size:20px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0}.sum div{background:var(--bg);border-radius:16px;padding:10px;text-align:center;font-size:18px;color:var(--muted);font-weight:700}.sum b{display:block;font-size:28px}
+.mo{display:flex;align-items:center;justify-content:center;gap:16px;font-size:28px;font-weight:900}
+.neg{color:var(--red)}.pos{color:var(--green)}
+.tbl{width:100%;border-collapse:collapse;font-size:20px}
+.tbl th{text-align:left;color:var(--muted);padding:8px;font-size:18px}.tbl td{padding:10px 8px;border-top:1px solid var(--line)}
+.tg{padding:4px 12px;border-radius:12px;font-size:18px;font-weight:800;white-space:nowrap}
+.g1{color:var(--green);background:var(--greenbg)}.u1{color:var(--use);background:var(--usebg)}.r1{color:var(--red);background:var(--redbg)}
+.am{font-weight:900;font-size:24px;text-align:right}
+.toast{position:fixed;left:50%;bottom:calc(40px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#222;color:#fff;padding:16px 28px;border-radius:20px;font-size:22px;font-weight:800;z-index:60}
+.fl{position:fixed;z-index:50;font-size:52px;font-weight:900;color:var(--accent);pointer-events:none;animation:fl 1s forwards;text-shadow:0 2px 0 var(--surface),0 -2px 0 var(--surface)}
+@keyframes fl{to{transform:translateY(-120px);opacity:0}}
+.pc{position:fixed;z-index:50;pointer-events:none;font-size:30px;animation:pc 1s ease-out forwards}
+@keyframes pc{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
+.cel{position:fixed;inset:0;z-index:40;background:rgba(20,10,40,.75);display:grid;place-items:center;color:#fff;text-align:center;overflow:hidden}
+.cb{animation:zi .6s cubic-bezier(.2,1.4,.4,1)}.cb h1{font-size:64px;margin:10px 0}.cb h2{font-size:56px;margin:0;color:#ffe066}.cb p{font-size:24px;opacity:.8}.ce{font-size:96px}
+@keyframes zi{from{transform:scale(.3);opacity:0}}
+.rn{position:absolute;top:-60px;font-size:42px;animation:rn linear forwards}
+@keyframes rn{to{transform:translateY(115vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rn,.pc{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<input type="file" id="f-import" accept=".json,application/json" hidden>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const todayStr=()=>ymd(new Date());
+const DN=['일','월','화','수','목','금','토'];
+let _n=0;const uid=()=>Date.now().toString(36)+(++_n)+Math.random().toString(36).slice(2,5);
+const APPV='1.0.0',BONUS=3,ALL=[0,1,2,3,4,5,6],WK=[1,2,3,4,5];
+const TL={complete:'완료',bonus:'보너스',redeem:'사용',cancel:'취소'},TC={complete:'g1',bonus:'g1',redeem:'u1',cancel:'r1'};
+const EM=['🎒','👟','📚','👕','✏️','🧸','🪥','🛏️','🧹','🍽️','🧼','🐶','🎹','🎨','⚽','🥛','🍎','🌟','🍦','🎮','🎬','🍪','🎁','📺','🍕','🎢','🃏','🎴','⚡'];
+const svgU=s=>'data:image/svg+xml;utf8,'+encodeURIComponent(s);
+const STAR='70,57 79.4,82.1 106.1,83.3 85.2,99.9 92.3,125.7 70,111 47.7,125.7 54.8,99.9 33.9,83.3 60.6,82.1',ZZ='M10 8h120v14l-10 6-10-6-10 6-10-6-10 6-10-6-10 6-10-6-10 6-10-6-10 6-10-6z';
+const ART=[
+`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 190'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#7c4dff'/><stop offset='1' stop-color='#ff4d94'/></linearGradient></defs><rect x='10' y='8' width='120' height='174' rx='10' fill='url(#g)'/><path fill='#fff' fill-opacity='.35' d='${ZZ}'/><path fill='#fff' fill-opacity='.35' transform='translate(0 190) scale(1 -1)' d='${ZZ}'/><polygon points='${STAR}' fill='#ffe066' stroke='#fff' stroke-width='3' stroke-linejoin='round'/><circle cx='32' cy='55' r='4' fill='#fff'/><circle cx='108' cy='140' r='5' fill='#fff'/><circle cx='104' cy='52' r='3' fill='#ffe066'/></svg>`,
+`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 190'><defs><linearGradient id='a' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#8be9fd'/><stop offset='.5' stop-color='#c3a6ff'/><stop offset='1' stop-color='#ffb3d9'/></linearGradient></defs><rect x='10' y='8' width='120' height='174' rx='12' fill='#ffd54a'/><rect x='18' y='16' width='104' height='158' rx='8' fill='url(#a)'/><rect x='26' y='22' width='88' height='14' rx='7' fill='#fff' fill-opacity='.6'/><rect x='26' y='42' width='88' height='88' rx='6' fill='#fff' fill-opacity='.45'/><polygon points='48,72 50,48 63,64' fill='#4dd0b5'/><polygon points='92,72 90,48 77,64' fill='#4dd0b5'/><circle cx='70' cy='90' r='28' fill='#4dd0b5'/><ellipse cx='70' cy='58' rx='5' ry='9' fill='#7ee081'/><circle cx='60' cy='88' r='6' fill='#fff'/><circle cx='80' cy='88' r='6' fill='#fff'/><circle cx='61' cy='89' r='3' fill='#222'/><circle cx='81' cy='89' r='3' fill='#222'/><circle cx='51' cy='99' r='5' fill='#ff8fb1'/><circle cx='89' cy='99' r='5' fill='#ff8fb1'/><path d='M64 100q6 7 12 0' stroke='#222' stroke-width='2.5' fill='none' stroke-linecap='round'/><rect x='26' y='138' width='88' height='28' rx='6' fill='#fff' fill-opacity='.55'/><circle cx='52' cy='152' r='5' fill='#ffd54a'/><circle cx='70' cy='152' r='5' fill='#ffd54a'/><circle cx='88' cy='152' r='5' fill='#ffd54a'/><polygon points='100,16 118,16 70,174 52,174' fill='#fff' fill-opacity='.18'/></svg>`,
+`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 190'><rect x='10' y='8' width='120' height='174' rx='12' fill='#3949ab'/><rect x='18' y='16' width='104' height='158' rx='8' fill='#283593' stroke='#ffd54a' stroke-width='3'/><path d='M70 40l32 55-32 55-32-55z' fill='#5c6bc0'/><path d='M70 62l18 33-18 33-18-33z' fill='#3949ab'/><polygon transform='translate(70 95) scale(.55) translate(-70 -95)' points='${STAR}' fill='#ffe066'/><circle cx='34' cy='32' r='4' fill='#ffd54a'/><circle cx='106' cy='32' r='4' fill='#ffd54a'/><circle cx='34' cy='158' r='4' fill='#ffd54a'/><circle cx='106' cy='158' r='4' fill='#ffd54a'/></svg>`,
+`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 190'><defs><linearGradient id='m' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#7c4dff'/><stop offset='1' stop-color='#ff4d94'/></linearGradient></defs><rect x='40' y='45' width='60' height='90' rx='7' fill='#ffd54a' transform='rotate(-22 70 140)'/><rect x='40' y='45' width='60' height='90' rx='7' fill='#4dd0b5' transform='rotate(22 70 140)'/><rect x='36' y='42' width='68' height='104' rx='9' fill='url(#m)' stroke='#fff' stroke-width='3'/><text x='70' y='112' font-size='64' font-weight='900' text-anchor='middle' fill='#fff' font-family='Arial,sans-serif'>?</text><path d='M18 30l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='#ffe066'/><path d='M120 150l3 8 8 3-8 3-3 8-3-8-8-3 8-3z' fill='#ffe066'/></svg>`];
+const KEY='family-todo-v1';
+function seed(n1,n2,pin){
+ const users=[{id:'joy',name:n1,age:null,color:'#ff4d94',ink:'#111111'},{id:'young',name:n2,age:null,color:'#2f80ff',ink:'#ffffff'}];
+ const base=[['🎒','책가방 정리',1,WK],['👟','신발 정리',1,ALL],['📚','책 한 권 읽기',1,ALL],['👕','옷 정리',1,ALL],['✏️','스스로 공부',1,WK],['🧸','장난감 정리',2,ALL]];
+ const tasks=[];users.forEach(u=>base.forEach(b=>tasks.push({id:uid(),title:b[1],emoji:b[0],points:b[2],userId:u.id,days:b[3].slice(),active:true})));
+ const rewards=[['🍦','아이스크림',5],['📺','영상 30분',8],['🎁','선물 뽑기',15]].map(r=>({id:uid(),title:r[1],emoji:r[0],cost:r[2],active:true}));
+ return{users,tasks,checks:[],rewards,ledger:[],settings:{pin}};
+}
+function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.users)return o}}catch(e){}return null}
+const getPin=()=>(S&&S.settings&&S.settings.pin)||'0000';
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function artSeed(){if(!S.artSeeded){S.artSeeded=1;S.rewards.forEach(r=>{if(r.title==='선물 뽑기'&&!r.img)r.img=svgU(ART[3])});S.rewards.push({id:uid(),title:'카드 팩 뽑기',emoji:'🃏',cost:10,img:svgU(ART[0]),active:true},{id:uid(),title:'반짝 카드 뽑기',emoji:'🎴',cost:20,img:svgU(ART[1]),active:true});save()}}
+const V={user:'joy',date:todayStr(),today:todayStr(),modal:null,top:null,pin:'',pinErr:false,ptab:'task',puser:'joy',ruser:'joy',form:null,pop:null};
+const shown={};
+const U=id=>S.users.find(u=>u.id===id);
+const nowStr=()=>{const n=new Date();return ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes())};
+function mkRec(d,u,total,cs,pending){const tp=cs.reduce((a,c)=>a+c.points,0),b=total>0&&cs.length>=total?BONUS:0;return{date:d,userId:u,totalTasks:total,doneCount:cs.length,doneTasks:cs.map(c=>({taskId:c.taskId,title:c.title,emoji:c.emoji,points:c.points})),taskPoints:tp,bonus:b,earned:tp+b,pending:!!pending}}
+function dayRec(u,d){if(d===todayStr())return mkRec(d,u,dayTasks(u,d).length,S.todayChecks.filter(c=>c.userId===u&&c.date===d),true);return S.dailyRecords.find(r=>r.date===d&&r.userId===u)||null}
+const earnedUpTo=(u,d)=>S.dailyRecords.filter(r=>r.userId===u&&r.date<=d).reduce((a,r)=>a+r.earned,0)+(d>=todayStr()?dayRec(u,todayStr()).earned:0);
+const spentUpTo=(u,d)=>S.redemptions.filter(r=>r.userId===u&&!r.canceled&&r.datetime.slice(0,10)<=d).reduce((a,r)=>a+r.cost,0);
+const balAt=(u,d)=>earnedUpTo(u,d)-spentUpTo(u,d);
+const bal=u=>balAt(u,'9999-12-31');
+const isChecked=(d,u,t)=>{if(d===todayStr())return S.todayChecks.some(c=>c.userId===u&&c.taskId===t);const r=S.dailyRecords.find(r=>r.date===d&&r.userId===u);return !!r&&r.doneTasks.some(x=>x.taskId===t)};
+
+function dayTasks(u,d){const w=pd(d).getDay(),td=todayStr();return S.tasks.filter(t=>t.userId===u&&t.days.includes(w)&&(t.active||(d!==td&&isChecked(d,u,t.id))))}
+function migrate(){
+ if(S.dailyRecords)return;
+ const td=todayStr(),L=S.ledger||[];S.todayChecks=[];S.dailyRecords=[];S.redemptions=[];S.settings=Object.assign(S.settings||{},{lastSettledDate:td});
+ L.filter(l=>l.type==='redeem').forEach(l=>{const m=l.memo.split(' ');S.redemptions.push({id:l.id,datetime:l.datetime,userId:l.userId,rewardEmoji:m[0],rewardTitle:m.slice(1).join(' '),cost:-l.amount,canceled:false})});
+ (S.checks||[]).forEach(c=>{const t=S.tasks.find(x=>x.id===c.taskId);if(!t)return;const p=L.filter(l=>l.userId===c.userId&&l.date===c.date&&l.taskId===c.taskId).reduce((a,l)=>a+l.amount,0)||t.points;S.todayChecks.push({date:c.date,userId:c.userId,taskId:c.taskId,title:t.title,emoji:t.emoji,points:p})});
+ delete S.ledger;delete S.checks;save();
+}
+function settle(){
+ const td=todayStr(),old=S.todayChecks.filter(c=>c.date<td);
+ if(old.length){[...new Set(old.map(c=>c.date+'|'+c.userId))].forEach(k=>{const[d,u]=k.split('|'),cs=old.filter(c=>c.date===d&&c.userId===u);S.dailyRecords.push(mkRec(d,u,Math.max(dayTasks(u,d).length,cs.length),cs,false))});S.todayChecks=S.todayChecks.filter(c=>c.date>=td)}
+ S.settings=S.settings||{};S.settings.lastSettledDate=td;save();
+}
+const dayTxt=d=>d.length===7?'매일':[...d].sort().join()==='1,2,3,4,5'?'월~금':[1,2,3,4,5,6,0].filter(x=>d.includes(x)).map(x=>DN[x]).join(' ');
+
+function render(){
+ const u=U(V.user),d=V.date,td=todayStr(),isT=d===td,dd=pd(d);
+ document.documentElement.style.setProperty('--accent',u.color);document.documentElement.style.setProperty('--ink',u.ink);
+ const list=dayTasks(u.id,d),done=list.filter(t=>isChecked(d,u.id,t.id)).length,rc=dayRec(u.id,d),got=!!rc&&rc.bonus>0;
+ const cards=list.length?list.map(t=>{const c=isChecked(d,u.id,t.id);return `<button class="card ${c?'done':''} ${isT?'':'ro'} ${V.pop===t.id?'pop':''}" data-act="toggle" data-t="${t.id}"><span class="em">${esc(t.emoji)}</span><span class="tt">${esc(t.title)}</span><span class="pt">+${t.points}점</span><span class="ck">✓</span></button>`}).join(''):`<div class="empty">😴<br>이 날은 할 일이 없어요</div>`;
+ $('#app').innerHTML=`<div class="top">
+ <div class="datebox"><button class="nav" data-act="prev">◀</button><div><div class="dt">${dd.getFullYear()}년 ${dd.getMonth()+1}월 ${dd.getDate()}일</div><div class="dw">${DN[dd.getDay()]}요일${isT?' (오늘)':''}</div></div><button class="nav" data-act="next" ${isT?'disabled':''}>▶</button></div>
+ <div class="tabs">${S.users.map(x=>`<button class="tab ${x.id===u.id?'on':''}" style="--c:${x.color};--ci:${x.ink}" data-act="user" data-u="${x.id}">${esc(x.name)} <small>⭐<span data-bal="${x.id}">${shown[x.id]!==undefined?shown[x.id]:bal(x.id)}</span>점</small></button>`).join('')}</div>
+ <button class="pbtn" data-act="parent">🔒<br>부모님</button></div>
+ <div class="main"><div class="tasks">${cards}</div><aside class="side">
+ ${isT?'':`<div class="past">👀 지난 날짜는 보기만 해요</div><button class="sb" data-act="today">오늘로 가기 📅</button>`}
+ <div class="box"><div class="nm">${esc(u.name)}의 점수</div><div class="sc">⭐<span data-bal="${u.id}">${shown[u.id]!==undefined?shown[u.id]:bal(u.id)}</span></div></div>
+ <div class="box"><div class="hint">${isT?'오늘':'이 날'} ${done} / ${list.length} 완료</div><div class="bar"><i style="width:${list.length?done/list.length*100:0}%"></i></div><div class="hint">${got?'🎉 보너스 +'+BONUS+'점 받았어요!':list.length?'다 하면 보너스 +'+BONUS+'점! 🎁':'😴'}</div></div>
+ <button class="sb" data-act="hist">📜 점수 기록</button><button class="sb" data-act="rview">🎁 보상 보기</button></aside></div>`;
+ V.pop=null;countUp();
+}
+function countUp(){S.users.forEach(u=>{const to=bal(u.id),from=shown[u.id]===undefined?to:shown[u.id];shown[u.id]=to;if(from===to)return;const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/700);const v=Math.round(from+(to-from)*p);document.querySelectorAll('[data-bal="'+u.id+'"]').forEach(e=>e.textContent=v);if(p<1)requestAnimationFrame(f)})(t0)})}
+
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
+function burst(x,y,n){const E=['⭐','✨','🎉','💖','🌟'];for(let i=0;i<n;i++){const p=document.createElement('span');p.className='pc';p.textContent=E[i%5];const a=Math.random()*6.28,s=80+Math.random()*120;p.style.cssText=`left:${x}px;top:${y}px;--x:${Math.cos(a)*s}px;--y:${Math.sin(a)*s}px;--r:${Math.random()*360}deg`;document.body.appendChild(p);setTimeout(()=>p.remove(),1000)}}
+function fx(ev,txt){const x=ev?ev.clientX:innerWidth/2,y=ev?ev.clientY:innerHeight/2;const f=document.createElement('div');f.className='fl';f.textContent=txt;f.style.left=(x-30)+'px';f.style.top=(y-40)+'px';document.body.appendChild(f);setTimeout(()=>f.remove(),1000);burst(x,y,14)}
+function big(name){const c=document.createElement('div');c.className='cel';let h='';const E=['🎉','⭐','🎊','💖','✨'];for(let i=0;i<34;i++)h+=`<span class="rn" style="left:${Math.random()*100}%;animation-delay:${Math.random()*2}s;animation-duration:${2.5+Math.random()*2}s">${E[i%5]}</span>`;
+ c.innerHTML=h+`<div class="cb"><div class="ce">🏆</div><h1>${esc(name)} 최고! 오늘 할 일 끝!</h1><h2>보너스 +${BONUS}점!</h2><p>화면을 톡 눌러요 👆</p></div>`;c.onclick=()=>c.remove();document.body.appendChild(c);setTimeout(()=>c.remove(),7000)}
+
+function toggle(id,ev){
+ const u=V.user,d=todayStr();
+ if(V.date!==d)return toast('지난 날짜는 보기만 할 수 있어요 👀');
+ const t=S.tasks.find(x=>x.id===id);if(!t)return;
+ const had=S.todayChecks.find(c=>c.userId===u&&c.taskId===id);
+ if(had){S.todayChecks=S.todayChecks.filter(c=>c!==had);
+  if(bal(u)<0){S.todayChecks.push(had);V.top={title:'부모님께 말해요 🙋',msg:'점수를 이미 써서 체크를 취소할 수 없어요.'};return renderModal()}
+  save();return render()}
+ const wasAll=dayRec(u,d).bonus>0;
+ S.todayChecks.push({date:d,userId:u,taskId:id,title:t.title,emoji:t.emoji,points:t.points});
+ const b=!wasAll&&dayRec(u,d).bonus>0;
+ save();V.pop=id;render();fx(ev,'+'+t.points);if(b)setTimeout(()=>big(U(u).name),600);
+}
+function toggleOld(id,ev){
+ const u=V.user,d=todayStr();
+ if(V.date!==d)return toast('지난 날짜는 보기만 할 수 있어요 👀');
+ const t=S.tasks.find(x=>x.id===id);if(!t)return;
+ if(isChecked(d,u,id))return uncheck(t,u,d);
+ S.checks.push({date:d,userId:u,taskId:id});
+ addL(u,t.points,'complete',t.emoji+' '+t.title,d,id);
+ let b=false;const list=dayTasks(u,d);
+ if(list.length&&list.every(x=>isChecked(d,u,x.id))&&netBonus(u,d)<=0){addL(u,BONUS,'bonus','🎉 오늘 할 일 모두 완료',d,'bonus');b=true}
+ save();V.pop=id;render();fx(ev,'+'+t.points);if(b)setTimeout(()=>big(U(u).name),600);
+}
+function uncheck(t,u,d){
+ const own=S.ledger.filter(l=>l.userId===u&&l.date===d&&l.taskId===t.id).reduce((a,l)=>a+l.amount,0),bn=netBonus(u,d);
+ if(bal(u)-own-bn<0)return V.top={type:'alert',title:'부모님께 말해요 🙋',msg:'점수를 이미 써서 체크를 취소할 수 없어요.'},renderModal();
+ S.checks=S.checks.filter(c=>!(c.date===d&&c.userId===u&&c.taskId===t.id));
+ if(own>0)addL(u,-own,'cancel','↩️ 체크 취소: '+t.emoji+' '+t.title,d,t.id);
+ if(bn>0)addL(u,-bn,'cancel','↩️ 보너스 회수',d,'bonus');
+ save();render();
+}
+
+function histHTML(){
+ const id=V.user,u=U(id),h=V.h,td=todayStr(),mp=h.y+'-'+pad(h.m+1);
+ const nav=`<div class='mo'><button class='nav' data-act='hm' data-d='-1'>◀</button>${h.y}년 ${h.m+1}월<button class='nav' data-act='hm' data-d='1' ${mp>=td.slice(0,7)?'disabled':''}>▶</button></div>`;
+ const body=h.day?dayHTML(id,h.day):h.tab==='red'?nav+redTab(id,mp):nav+calTab(id,h.y,h.m,mp);
+ return `<div class='ov' data-act='bg'><div class='sheet w'><div class='hd'><h2>📜 ${esc(u.name)}의 점수 기록</h2><button class='btn' data-act='close'>닫기</button></div>${h.day?'':`<div class='chips'><button class='chip ${h.tab==='cal'?'on':''}' data-act='htab' data-v='cal'>📅 달력</button><button class='chip ${h.tab==='red'?'on':''}' data-act='htab' data-v='red'>🎁 보상 사용 내역</button></div>`}${body}</div></div>`;
+}
+function calTab(id,y,m,mp){
+ const nd=new Date(y,m+1,0).getDate(),first=new Date(y,m,1).getDay(),td=todayStr();let earn=0,bd=0,cells='';
+ for(let i=0;i<first;i++)cells+='<span></span>';
+ for(let d=1;d<=nd;d++){const ds=mp+'-'+pad(d),r=dayRec(id,ds),rd=S.redemptions.some(x=>x.userId===id&&!x.canceled&&x.datetime.slice(0,10)===ds),ft=ds>td;
+  if(r){earn+=r.earned;if(r.bonus>0)bd++}
+  cells+=`<button class='cd ${ds===td?'td':''} ${ft?'ft':''}' ${ft?'disabled':''} data-act='hday' data-d='${ds}'><b>${d}</b>${r&&r.earned?`<span class='e'>+${r.earned}</span>`:''}<span class='ic'>${r&&r.bonus>0?'⭐':''}${rd?'🎁':''}</span></button>`}
+ const used=S.redemptions.filter(x=>x.userId===id&&!x.canceled&&x.datetime.slice(0,7)===mp).reduce((a,x)=>a+x.cost,0),endS=ymd(new Date(y,m+1,0))>td?td:ymd(new Date(y,m+1,0));
+ return `<div class='sum'><div>획득 합계<b class='pos'>+${earn}</b></div><div>보너스 받은 날<b>${bd}일</b></div><div>보상 사용 합계<b class='neg'>−${used}</b></div><div>${mp===td.slice(0,7)?'현재':'월말'} 잔액<b>⭐ ${balAt(id,endS)}</b></div></div><div class='cal'>${DN.map(x=>`<div class='dh'>${x}</div>`).join('')}${cells}</div>`;
+}
+function dayHTML(id,ds){
+ const isT=ds===todayStr(),r=dayRec(id,ds),rs=S.redemptions.filter(x=>x.userId===id&&x.datetime.slice(0,10)===ds),dd=pd(ds);
+ return `<div class='hd'><button class='btn g' data-act='hback'>◀ 달력</button><h3 style='margin:0'>${dd.getMonth()+1}월 ${dd.getDate()}일 (${DN[dd.getDay()]})${isT?' · 정산 전 (예정)':''}</h3><span></span></div>
+ <div class='list'>${r&&r.doneTasks.length?r.doneTasks.map(t=>`<div class='li'><span class='em'>${esc(t.emoji)}</span><div class='tt'>${esc(t.title)}</div><b class='pos am'>+${t.points}</b></div>`).join(''):`<div class='empty' style='padding:20px'>완료한 할 일이 없어요</div>`}${r&&r.bonus?`<div class='li'><span class='em'>⭐</span><div class='tt'>모두 완료 보너스</div><b class='pos am'>+${r.bonus}</b></div>`:''}<div class='li'><div class='tt'><b>획득 합계</b><small>${r?r.doneCount+' / '+r.totalTasks+' 완료':''}</small></div><b class='pos am'>+${r?r.earned:0}</b></div></div>
+ <h3 style='margin-top:18px'>🎁 보상 사용</h3><div class='list'>${rs.length?rs.map(x=>`<div class='li' style='${x.canceled?'opacity:.6':''}'><span class='em'>${esc(x.rewardEmoji)}</span><div class='tt'><b style='${x.canceled?'text-decoration:line-through':''}'>${esc(x.rewardTitle)}</b><small>${x.datetime.slice(11)}${x.canceled?' · 취소됨':''}</small></div><b class='neg am'>−${x.cost}</b></div>`).join(''):`<div class='empty' style='padding:20px'>사용한 보상이 없어요</div>`}</div>
+ <div class='box' style='margin-top:14px;font-size:22px;font-weight:800'>${isT?'지금 기준 잔액':'이날 끝 잔액'} <b style='font-size:32px'>⭐ ${balAt(id,ds)}</b></div>`;
+}
+function redTab(id,mp){
+ const all=S.redemptions.filter(x=>x.userId===id);
+ const rows=all.filter(x=>x.datetime.slice(0,7)===mp).map(x=>{const i=all.indexOf(x),after=earnedUpTo(id,x.datetime.slice(0,10))-all.slice(0,i+1).filter(y=>!y.canceled).reduce((a,y)=>a+y.cost,0);
+  return `<tr style='${x.canceled?'opacity:.55':''}'><td>${x.datetime.slice(5,10).replace('-','/')} ${x.datetime.slice(11)}</td><td>${esc(x.rewardEmoji+' '+x.rewardTitle)}${x.canceled?" <span class='tg r1'>취소됨</span>":''}</td><td class='am neg'>−${x.cost}</td><td class='am'>${x.canceled?'-':after}</td></tr>`}).reverse().join('');
+ return rows?`<table class='tbl'><tr><th>날짜·시간</th><th>보상</th><th style='text-align:right'>차감</th><th style='text-align:right'>사용 후 잔액</th></tr>${rows}</table>`:`<div class='empty'>이 달은 보상 사용이 없어요</div>`;
+}
+function redList(){const l=S.redemptions.filter(r=>r.userId===V.ruser&&!r.canceled).slice(-5).reverse();return l.length?`<h3 style='margin-top:20px'>최근 사용 내역</h3><div class='list'>${l.map(r=>`<div class='li'><span class='em'>${esc(r.rewardEmoji)}</span><div class='tt'><b>${esc(r.rewardTitle)}</b><small>${r.datetime} · −${r.cost}점</small></div><button class='btn r' data-act='rcancel' data-id='${r.id}'>↩️ 사용 취소</button></div>`).join('')}</div>`:''}
+function histOld(id){const u=U(id);let run=0;const rows=S.ledger.filter(l=>l.userId===id).map(l=>({...l,b:(run+=l.amount)})).reverse();
+ const tr=rows.map(l=>{const dt=l.datetime.split(' '),dd=pd(dt[0]);return `<tr><td>${dd.getMonth()+1}/${dd.getDate()} (${DN[dd.getDay()]}) ${dt[1]}</td><td>${esc(l.memo)}</td><td><span class="tg ${TC[l.type]}">${TL[l.type]}</span></td><td class="am ${TC[l.type]}" style="background:none">${l.amount>0?'+':''}${l.amount}</td><td class="am">${l.b}</td></tr>`}).join('');
+ return `<div class="ov" data-act="bg"><div class="sheet w"><div class="hd"><h2>📜 ${esc(u.name)}의 점수 기록</h2><button class="btn" data-act="close">닫기</button></div>${rows.length?`<table class="tbl"><tr><th>날짜</th><th>내용</th><th>종류</th><th style="text-align:right">점수</th><th style="text-align:right">잔액</th></tr>${tr}</table>`:'<div class="empty">아직 기록이 없어요 ✨</div>'}</div></div>`}
+function rviewHTML(){const b=bal(V.user),rs=S.rewards.filter(r=>r.active);
+ return `<div class="ov" data-act="bg"><div class="sheet"><div class="hd"><h2>🎁 보상 목록</h2><button class="btn" data-act="close">닫기</button></div><div class="bal">⭐ 내 점수 ${b}점</div><div class="list">${rs.map(r=>`<div class="li">${rIcon(r)}<div class="tt"><b>${esc(r.title)}</b><small>${r.cost}점</small></div><span class="tg ${b>=r.cost?'g1':'u1'}">${b>=r.cost?'바꿀 수 있어요!':(r.cost-b)+'점 더!'}</span></div>`).join('')||'<div class="empty">보상이 아직 없어요</div>'}</div><p class="hint ctr">보상은 부모님께 말해요 🙋</p></div></div>`}
+function pinHTML(){return `<div class="ov" data-act="bg"><div class="sheet ctr" style="width:min(440px,100%)"><div class="hd"><h2>🔒 부모님 PIN</h2><button class="btn g" data-act="close">닫기</button></div><div class="dots ${V.pinErr?'shake':''}">${[0,1,2,3].map(i=>`<i class="${i<V.pin.length?'f':''}"></i>`).join('')}</div><div class="err">${V.pinErr?'PIN이 달라요':''}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button data-act="k" data-k="${k}">${k}</button>`).join('')}<span></span><button data-act="k" data-k="0">0</button><button data-act="kdel">⌫</button></div></div></div>`}
+
+const rIcon=r=>r.img?`<img class="rimg" src="${r.img}" alt="">`:`<span class="em">${esc(r.emoji)}</span>`;
+const chipsFor=(act,cur)=>`<div class="chips">${S.users.map(x=>`<button class="chip ${cur===x.id?'on':''}" data-act="${act}" data-v="${x.id}">${esc(x.name)} ⭐${bal(x.id)}</button>`).join('')}</div>`;
+function taskList(){const ts=S.tasks.filter(t=>t.userId===V.puser&&t.active);
+ return `${chipsFor('puser',V.puser)}<button class="btn" data-act="tadd">➕ 할 일 추가</button><div class="list">${ts.map(t=>`<div class="li"><span class="em">${esc(t.emoji)}</span><div class="tt"><b>${esc(t.title)}</b><small>${t.points}점 · ${dayTxt(t.days)}</small></div><button class="btn g" data-act="tedit" data-id="${t.id}">✏️ 수정</button><button class="btn r" data-act="tdel" data-id="${t.id}">🗑️ 삭제</button></div>`).join('')||'<div class="empty">할 일이 없어요</div>'}</div>`}
+function rewardList(){return `<button class="btn" data-act="radd">➕ 보상 추가</button><div class="list">${S.rewards.filter(r=>r.active).map(r=>`<div class="li">${rIcon(r)}<div class="tt"><b>${esc(r.title)}</b><small>${r.cost}점</small></div><button class="btn g" data-act="redit" data-id="${r.id}">✏️ 수정</button><button class="btn r" data-act="rdel" data-id="${r.id}">🗑️ 삭제</button></div>`).join('')||'<div class="empty">보상이 없어요</div>'}</div>`}
+function useHTML(){const b=bal(V.ruser);return `${chipsFor('ruser',V.ruser)}<div class="bal">⭐ ${b}점</div><div class="rg">${S.rewards.filter(r=>r.active).map(r=>`<button class="rw" ${b<r.cost?'disabled':''} data-act="redeem" data-id="${r.id}">${rIcon(r)}${esc(r.title)}<span>${r.cost}점</span></button>`).join('')}</div>${redList()}`}
+const picks=(art)=>`<div class="picks">${art?ART.map((a,i)=>`<button class="pk" style="width:46px;padding:3px" data-act="art" data-i="${i}"><img class="rimg" style="width:100%;height:100%;border:0;border-radius:4px" src="${svgU(a)}" alt=""></button>`).join(''):''}${EM.map(e=>`<button class="pk" data-act="pick" data-e="${e}">${e}</button>`).join('')}</div>`;
+function taskForm(id){const t=id?S.tasks.find(x=>x.id===id):null,days=t?t.days:ALL,sel=t?[t.userId]:[V.puser];
+ return `<h3>${t?'✏️ 할 일 수정':'➕ 할 일 추가'}</h3><label>이름</label><input id="f-title" maxlength="20" value="${esc(t?t.title:'')}"><label>이모지</label><input id="f-emoji" maxlength="4" value="${esc(t?t.emoji:'⭐')}">${picks()}
+ <label>점수</label><div class="step"><button data-act="step" data-d="-1">−</button><input id="f-n" type="number" inputmode="numeric" value="${t?t.points:1}"><button data-act="step" data-d="1">＋</button></div>
+ <label>담당 ${t?'(한 명)':'(여러 명 선택 가능)'}</label><div class="chips">${S.users.map(x=>`<button class="chip ${sel.includes(x.id)?'on':''}" data-act="tog" data-g="u" data-m="${t?0:1}" data-v="${x.id}">${esc(x.name)}</button>`).join('')}</div>
+ <label>반복 요일</label><div class="chips">${[1,2,3,4,5,6,0].map(w=>`<button class="chip ${days.includes(w)?'on':''}" data-act="tog" data-g="d" data-m="1" data-v="${w}">${DN[w]}</button>`).join('')}<button class="chip" data-act="dayset" data-v="1234560">매일</button><button class="chip" data-act="dayset" data-v="12345">월~금</button></div>
+ <div class="row"><button class="btn g" data-act="fcancel">취소</button><button class="btn" data-act="fsave">저장</button></div>`}
+function rewardForm(id){const r=id?S.rewards.find(x=>x.id===id):null;
+ return `<h3>${r?'✏️ 보상 수정':'➕ 보상 추가'}</h3><label>이름</label><input id="f-title" maxlength="20" value="${esc(r?r.title:'')}"><label>이모지</label><input id="f-emoji" maxlength="4" value="${esc(r?r.emoji:'🎁')}">${picks(1)}<label>내 사진 (선택)</label><div class="chips"><img id="f-prev" class="rimg" alt="" style="display:${r&&r.img?'block':'none'}" ${r&&r.img?`src="${r.img}"`:''}><label class="btn" style="display:inline-flex;align-items:center;margin:0;color:#fff">📷 사진 고르기<input id="f-file" type="file" accept="image/*" hidden></label><button class="btn g" data-act="imgclear">사진 빼기</button></div><label>필요 점수</label><div class="step"><button data-act="step" data-d="-1">−</button><input id="f-n" type="number" inputmode="numeric" value="${r?r.cost:5}"><button data-act="step" data-d="1">＋</button></div><div class="row"><button class="btn g" data-act="fcancel">취소</button><button class="btn" data-act="fsave">저장</button></div>`}
+function parentHTML(){const tabs=[['task','📋 할 일'],['reward','🎁 보상 목록'],['use','🎫 보상 사용'],['set','⚙️ 설정']];
+ const body=V.form?(V.form.kind==='task'?taskForm(V.form.id):rewardForm(V.form.id)):V.ptab==='task'?taskList():V.ptab==='reward'?rewardList():V.ptab==='use'?useHTML():setHTML();
+ return `<div class="ov"><div class="sheet w"><div class="hd"><h2>🔓 부모 모드</h2><button class="btn g" data-act="pclose">닫기</button></div>${V.form?'':`<div class="chips">${tabs.map(([k,l])=>`<button class="chip ${V.ptab===k?'on':''}" data-act="ptab" data-v="${k}">${l}</button>`).join('')}</div>`}${body}</div></div>`}
+function renderModal(){
+ const m=V.modal,t=V.top;let h='';
+ if(m)h=m.type==='hist'?histHTML(V.user):m.type==='rview'?rviewHTML():m.type==='pin'?pinHTML():parentHTML();
+ if(t)h+=`<div class="ov t"><div class="sheet ctr"><h2>${t.title||''}</h2><p style="font-size:24px;font-weight:700">${t.msg}</p><div class="row" style="justify-content:center">${t.ok?'<button class="btn g" data-act="tclose">취소</button><button class="btn" data-act="tok">확인</button>':'<button class="btn" data-act="tclose">확인</button>'}</div></div></div>`;
+ $('#modal').innerHTML=h;
+}
+const on=g=>[...document.querySelectorAll('.chip[data-g="'+g+'"].on')].map(e=>e.dataset.v);
+function fsave(){
+ const title=$('#f-title').value.trim(),emoji=$('#f-emoji').value.trim()||'⭐',n=Math.max(1,Math.min(99,parseInt($('#f-n').value)||1)),f=V.form;
+ if(!title)return toast('이름을 써 주세요');
+ if(f.kind==='task'){
+  const us=on('u'),days=on('d').map(Number);
+  if(!us.length)return toast('담당 아이를 골라 주세요');if(!days.length)return toast('요일을 골라 주세요');
+  const mk=x=>({id:uid(),title,emoji,points:n,userId:x,days:days.slice(),active:true});
+  if(f.id){const t=S.tasks.find(x=>x.id===f.id);if(us[0]===t.userId)Object.assign(t,{title,emoji,points:n,days});else{t.active=false;S.tasks.push(mk(us[0]));V.puser=us[0]}}
+  else us.forEach(x=>S.tasks.push(mk(x)));
+ }else{
+  if(f.id)Object.assign(S.rewards.find(x=>x.id===f.id),{title,emoji,cost:n,img:V.img||''});else S.rewards.push({id:uid(),title,emoji,cost:n,img:V.img||'',active:true});
+ }
+ save();V.form=null;renderModal();render();
+}
+function act(a,b,e){
+ const d=b.dataset;
+ switch(a){
+ case 'prev':case 'next':{const x=pd(V.date);x.setDate(x.getDate()+(a==='prev'?-1:1));const s=ymd(x);if(s<=todayStr()){V.date=s;render()}break}
+ case 'today':V.date=todayStr();render();break;
+ case 'user':V.user=d.u;render();break;
+ case 'toggle':toggle(d.t,e);break;
+ case 'hist':case 'rview':{V.modal={type:a};const n=new Date();V.h={tab:'cal',y:n.getFullYear(),m:n.getMonth(),day:null};renderModal();break}
+ case 'parent':V.pin='';V.pinErr=false;V.modal={type:'pin'};renderModal();break;
+ case 'bg':if(e.target===b&&V.modal&&V.modal.type!=='parent'){V.modal=null;renderModal()}break;
+ case 'close':V.modal=null;renderModal();break;
+ case 'k':if(V.pin.length<4&&!V.pinErr){V.pin+=d.k;if(V.pin.length===4){if(V.pin===getPin()){V.pin='';V.form=null;V.ptab='task';V.puser=V.user;V.ruser=V.user;V.modal={type:'parent'}}else{V.pinErr=true;renderModal();setTimeout(()=>{V.pin='';V.pinErr=false;if(V.modal&&V.modal.type==='pin')renderModal()},700);return}}renderModal()}break;
+ case 'kdel':V.pin=V.pin.slice(0,-1);renderModal();break;
+ case 'pclose':V.modal=null;V.form=null;renderModal();render();break;
+ case 'ptab':V.ptab=d.v;renderModal();break;
+ case 'puser':V.puser=d.v;renderModal();break;
+ case 'ruser':V.ruser=d.v;renderModal();break;
+ case 'tadd':V.form={kind:'task'};renderModal();break;
+ case 'tedit':V.form={kind:'task',id:d.id};renderModal();break;
+ case 'radd':V.form={kind:'reward'};V.img='';renderModal();break;
+ case 'redit':V.form={kind:'reward',id:d.id};V.img=S.rewards.find(x=>x.id===d.id).img||'';renderModal();break;
+ case 'tdel':{const t=S.tasks.find(x=>x.id===d.id);V.top={title:'🗑️ 삭제할까요?',msg:`<b>${esc(t.emoji+' '+t.title)}</b> (${esc(U(t.userId).name)})<br>지난 기록은 그대로 남아요.`,ok:()=>{t.active=false;save();renderModal();render()}};renderModal();break}
+ case 'rdel':{const r=S.rewards.find(x=>x.id===d.id);V.top={title:'🗑️ 삭제할까요?',msg:`<b>${esc(r.emoji+' '+r.title)}</b>`,ok:()=>{r.active=false;save();renderModal()}};renderModal();break}
+ case 'redeem':{const r=S.rewards.find(x=>x.id===d.id),u=U(V.ruser);V.top={title:'🎫 보상 사용',msg:`<b>${esc(u.name)}</b>에게<br><b>${esc(r.emoji+' '+r.title)}</b> (${r.cost}점) 사용할까요?`,ok:()=>{if(bal(u.id)<r.cost){toast('점수가 부족해요');return}S.redemptions.push({id:uid(),datetime:nowStr(),userId:u.id,rewardTitle:r.title,rewardEmoji:r.emoji,cost:r.cost,canceled:false});save();renderModal();render();toast('🎉 사용 완료!')}};renderModal();break}
+ case 'hm':{const h=V.h,x=new Date(h.y,h.m+Number(d.d),1),n=new Date();if(x<=new Date(n.getFullYear(),n.getMonth(),1)){h.y=x.getFullYear();h.m=x.getMonth();renderModal()}break}
+ case 'htab':V.h.tab=d.v;renderModal();break;
+ case 'hday':V.h.day=d.d;renderModal();break;
+ case 'hback':V.h.day=null;renderModal();break;
+ case 'rcancel':{const r=S.redemptions.find(x=>x.id===d.id);V.top={title:'↩️ 사용 취소',msg:`<b>${esc(r.rewardEmoji+' '+r.rewardTitle)}</b> ${r.cost}점을 돌려줄까요?`,ok:()=>{r.canceled=true;save();renderModal();render()}};renderModal();break}
+ case 'tclose':V.top=null;renderModal();break;
+ case 'tok':{const fn=V.top.ok;V.top=null;renderModal();fn&&fn();break}
+ case 'tog':if(d.m==='1')b.classList.toggle('on');else{document.querySelectorAll('.chip[data-g="'+d.g+'"]').forEach(x=>x.classList.remove('on'));b.classList.add('on')}break;
+ case 'dayset':document.querySelectorAll('.chip[data-g="d"]').forEach(x=>x.classList.toggle('on',d.v.includes(x.dataset.v)));break;
+ case 'pick':{$('#f-emoji').value=d.e;const p=$('#f-prev');if(p){V.img='';p.style.display='none';p.removeAttribute('src')}break}
+ case 'step':{const i=$('#f-n');i.value=Math.max(1,Math.min(99,(parseInt(i.value)||1)+Number(d.d)));break}
+ case 'art':{V.img=svgU(ART[d.i]);const p=$('#f-prev');p.src=V.img;p.style.display='block';break}
+ case 'imgclear':{V.img='';const p=$('#f-prev');p.style.display='none';p.removeAttribute('src');break}
+ case 'fcancel':V.form=null;renderModal();break;
+ case 'fsave':fsave();break;
+ case 'setup':doSetup();break;
+ case 'imp':$('#f-import').click();break;
+ case 'exp':exportData();break;
+ case 'pinset':{const v=$('#p-new').value.trim();if(!/^\d{4}$/.test(v))return toast('PIN은 숫자 4자리예요');S.settings.pin=v;save();$('#p-new').value='';toast('🔑 PIN을 바꿨어요');break}
+ }
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)act(b.dataset.act,b,e)});
+document.addEventListener('change',e=>{if(e.target.id!=='f-file'||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);V.img=c.toDataURL('image/jpeg',.8);const p=$('#f-prev');p.src=V.img;p.style.display='block'};im.src=fr.result};fr.readAsDataURL(e.target.files[0])});
+function tick(){if(!S)return;const t=todayStr();if(t!==V.today){settle();if(V.date===V.today)V.date=t;V.today=t;render()}}
+setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
+/* ===== [PWA] 처음 설정 · 백업 · 설치 ===== */
+const isApp=()=>window.navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+function setupHTML(){return `<div class="ov"><div class="sheet" style="width:min(620px,100%)"><h2>👋 처음 설정</h2>
+<p class="hint" style="color:var(--muted)">입력한 이름과 PIN은 이 아이패드 안에만 저장돼요.</p>
+<label>첫째 이름 (핑크·검정)</label><input id="s-n1" maxlength="8" placeholder="예) 첫째 이름">
+<label>둘째 이름 (파랑)</label><input id="s-n2" maxlength="8" placeholder="예) 둘째 이름">
+<label>부모님 PIN (숫자 4자리)</label><input id="s-p1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4">
+<label>PIN 한 번 더</label><input id="s-p2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4">
+<div class="row"><button class="btn g" data-act="imp">📥 백업 불러오기</button><button class="btn" data-act="setup">시작하기</button></div>
+${isApp()?'':'<p class="hint" style="color:var(--muted);margin-top:16px">💡 Safari 공유 버튼 → "홈 화면에 추가"로 설치한 뒤 쓰면 앱처럼 전체 화면으로 열려요.</p>'}
+</div></div>`}
+function doSetup(){
+ const n1=$('#s-n1').value.trim(),n2=$('#s-n2').value.trim(),p1=$('#s-p1').value.trim(),p2=$('#s-p2').value.trim();
+ if(!n1||!n2)return toast('아이 이름을 써 주세요');
+ if(!/^\d{4}$/.test(p1))return toast('PIN은 숫자 4자리예요');
+ if(p1!==p2)return toast('PIN이 서로 달라요');
+ S=seed(n1,n2,p1);save();$('#modal').innerHTML='';start();toast('🎉 준비 완료!');
+}
+function setHTML(){const lb=S.settings&&S.settings.lastBackup;return `<div class="list">
+<div class="li"><span class="em">🔑</span><span class="tt">PIN 바꾸기<small>숫자 4자리</small></span><input id="p-new" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" style="width:150px"><button class="btn" data-act="pinset">변경</button></div>
+<div class="li"><span class="em">📤</span><span class="tt">백업 내보내기<small>모든 기록을 파일 하나로 저장해요 · 마지막 백업: ${lb?esc(lb):'없음'}</small></span><button class="btn" data-act="exp">내보내기</button></div>
+<div class="li"><span class="em">📥</span><span class="tt">백업 불러오기<small>지금 기록이 백업 파일 내용으로 바뀌어요</small></span><button class="btn r" data-act="imp">불러오기</button></div>
+<div class="li"><span class="em">📱</span><span class="tt">앱 정보<small>버전 ${APPV} · ${isApp()?'홈 화면 앱으로 실행 중':'Safari에서 실행 중 (홈 화면에 추가해 주세요)'} · ${navigator.onLine?'온라인':'오프라인'}</small></span></div>
+</div>`}
+function exportData(){
+ S.settings.lastBackup=nowStr();save();
+ const name='우리집할일-백업-'+todayStr()+'.json',txt=JSON.stringify({app:'family-todo',version:APPV,exportedAt:nowStr(),data:S});
+ const file=new File([txt],name,{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:name}).catch(()=>{});renderModal();return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();
+ setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);renderModal();
+}
+function applyImport(d){S=d;save();V.modal=null;V.top=null;$('#modal').innerHTML='';start();toast('✅ 불러오기 완료')}
+document.addEventListener('change',e=>{
+ if(e.target.id!=='f-import'||!e.target.files[0])return;
+ const fr=new FileReader();
+ fr.onload=()=>{
+  e.target.value='';
+  let d;try{const o=JSON.parse(fr.result);d=o.data||o;if(!d.users||!d.tasks)throw 0}catch(err){return toast('백업 파일이 아니에요')}
+  if(!S)return applyImport(d);
+  V.top={title:'📥 백업 불러오기',msg:'지금 기록을 백업 파일 내용으로 바꿀까요?',ok:()=>applyImport(d)};renderModal();
+ };
+ fr.readAsText(e.target.files[0]);
+});
+function start(){
+ artSeed();migrate();settle();
+ if(!U(V.user))V.user=S.users[0].id;V.puser=V.ruser=V.user;
+ V.today=todayStr();V.date=V.today;render();
+}
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(()=>{})}
+if(S)start();else $('#modal').innerHTML=setupHTML();
+</script>
+</body>
+</html>
