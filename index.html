@@ -337,7 +337,7 @@ function seed(){
 }
 function load(){try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.users)return o}}catch(e){}return seed()}
 let S=load();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){const j=JSON.stringify(S);try{localStorage.setItem(KEY,j)}catch(e){try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('fph-f-'))localStorage.removeItem(k)}localStorage.setItem(KEY,j)}catch(e2){}}}
 if(!S.artSeeded){S.artSeeded=1;S.rewards.forEach(r=>{if(r.title==='선물 뽑기'&&!r.img)r.img=svgU(ART[3])});S.rewards.push({id:uid(),title:'카드 팩 뽑기',emoji:'🃏',cost:10,img:svgU(ART[0]),active:true},{id:uid(),title:'반짝 카드 뽑기',emoji:'🎴',cost:20,img:svgU(ART[1]),active:true});save()}
 const V={menu:'todo',user:'joy',date:todayStr(),today:todayStr(),modal:null,top:null,pin:'',pinErr:false,ptab:'task',puser:'joy',ruser:'joy',form:null,pop:null};
 const shown={};
@@ -580,13 +580,13 @@ function act(a,b,e){
  case 'gfmv':{const f=gFl(d.f),fs=gFls(f.userId),i=fs.indexOf(f),o=fs[i+Number(d.d)];if(o){const t=f.order;f.order=o.order;o.order=t;save();render()}break}
  case 'gfdel':{const f=gFl(d.f),n=gIn(f.id).length;if(gFls(f.userId).length<=1)return toast('층이 하나는 있어야 해요');
   V.top={title:'🗑️ 층 삭제',msg:`<b>${esc(f.name)}</b> 층을 지울까요?${n?`<br>이 층의 그림 <b>${n}점</b>도 함께 지워져요.<br><input id="top-in" type="password" inputmode="numeric" maxlength="4" placeholder="부모님 PIN 4자리" style="margin-top:12px;text-align:center">`:''}`,
-  ok:v=>{if(n&&v!==PIN)return toast('부모님 PIN이 달라요');const ps=gIn(f.id);S.gallery=GAL().filter(p=>p.floorId!==f.id);S.floors=S.floors.filter(x=>x!==f);save();ps.forEach(p=>{GDB.del(p.id).catch(()=>{});TH.delete(p.id)});render();toast('🗑️ 층을 지웠어요')}};renderModal();break}
+  ok:v=>{if(n&&v!==PIN)return toast('부모님 PIN이 달라요');const ps=gIn(f.id);S.gallery=GAL().filter(p=>p.floorId!==f.id);S.floors=S.floors.filter(x=>x!==f);save();ps.forEach(p=>{PH.del(p.id).catch(()=>{});TH.delete(p.id)});render();toast('🗑️ 층을 지웠어요')}};renderModal();break}
  case 'gopen':V.gv=d.id;V.gedit=false;V.modal={type:'gview'};renderModal();break;
  case 'gnav':{const p=GAL().find(x=>x.id===V.gv);if(!p)break;const f=gIn(p.floorId),q=f[f.indexOf(p)+Number(d.d)];if(q){V.gv=q.id;V.gedit=false;renderModal()}break}
  case 'ged':V.gedit=true;renderModal();break;
  case 'gedx':V.gedit=false;renderModal();break;
  case 'geds':{const p=GAL().find(x=>x.id===V.gv);if(p){p.desc=$('#g-ed').value.trim();save()}V.gedit=false;renderModal();render();toast('✏️ 고쳤어요');break}
- case 'gdel':{const p=GAL().find(x=>x.id===V.gv);if(!p)break;V.top={title:'🗑️ 액자에서 내릴까요?',msg:'이 그림을 미술관에서 지워요.<br>되돌릴 수 없어요.',ok:()=>{S.gallery=GAL().filter(x=>x!==p);save();GDB.del(p.id).catch(()=>{});TH.delete(p.id);V.modal=null;renderModal();render();toast('🗑️ 내렸어요')}};renderModal();break}
+ case 'gdel':{const p=GAL().find(x=>x.id===V.gv);if(!p)break;V.top={title:'🗑️ 액자에서 내릴까요?',msg:'이 그림을 미술관에서 지워요.<br>되돌릴 수 없어요.',ok:()=>{S.gallery=GAL().filter(x=>x!==p);save();PH.del(p.id).catch(()=>{});TH.delete(p.id);V.modal=null;renderModal();render();toast('🗑️ 내렸어요')}};renderModal();break}
  case 'gadd':{const g=V.g||{},u=g.u||V.user,f=(g.f&&gFl(g.f))||gFls(u).slice(-1)[0];if(!f)break;let r,k;if(d.k!=null&&d.r!=null){r=+d.r;k=+d.k}else{const s=gFree(f.id,g.r||0);if(!s)return toast('이 층의 액자가 꽉 찼어요. 새 층을 추가해요');[r,k]=s}
   V.gn={u,f:f.id,r,k,img:null,desc:'',date:todayStr(),busy:false};V.modal={type:'gadd'};renderModal();break}
  case 'gsave':gsave();break;
@@ -634,6 +634,18 @@ let BF=null,gRz=null;const TH=new Map();
 const GDB=(()=>{let P=null;const open=()=>P=P||new Promise((res,rej)=>{const r=indexedDB.open('family-todo-gallery',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>{P=null;rej(r.error)}});
  const tx=(m,f)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('p',m),q=f(t.objectStore('p'));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)}));
  return{get:k=>tx('readonly',s=>s.get(k)),put:(k,v)=>tx('readwrite',s=>s.put(v,k)),del:k=>tx('readwrite',s=>s.delete(k)),all:()=>tx('readonly',s=>s.getAll()),keys:()=>tx('readonly',s=>s.getAllKeys()),clear:()=>tx('readwrite',s=>s.clear())}})();
+const LSK='fph-',FULLC=new Map();let IDB_BAD=false;
+const withTO=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error('timeout')),ms))]);
+const lsChars=()=>{let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return n};
+const PH={
+ async put(id,v){if(!IDB_BAD){try{await withTO(GDB.put(id,{full:v.full,thumb:v.thumb}),6000);return 'idb'}catch(e){IDB_BAD=true}}
+  const L=v.lite||v;if(lsChars()+L.thumb.length>4.2e6)throw new Error('full');localStorage.setItem(LSK+'t-'+id,L.thumb);try{if(lsChars()+L.full.length<3.6e6)localStorage.setItem(LSK+'f-'+id,L.full)}catch(e){}return 'ls'},
+ async get(id){const lg=()=>{try{const t=localStorage.getItem(LSK+'t-'+id);if(t)return{thumb:t,full:localStorage.getItem(LSK+'f-'+id)||t}}catch(e){}return null};
+  if(!IDB_BAD){const pr=GDB.get(id);try{const v=await withTO(pr,4000);if(v)return v}catch(e){const l=lg();if(l)return l;try{const v=await withTO(pr,25000);if(v)return v}catch(e2){IDB_BAD=true}}}return lg()},
+ async del(id){FULLC.delete(id);if(!IDB_BAD){try{await withTO(GDB.del(id),4000)}catch(e){}}try{localStorage.removeItem(LSK+'t-'+id);localStorage.removeItem(LSK+'f-'+id)}catch(e){}},
+ async all(){const o={};if(!IDB_BAD){try{const ks=await withTO(GDB.keys(),6000),vs=await withTO(GDB.all(),20000);ks.forEach((k,i)=>o[k]=vs[i])}catch(e){IDB_BAD=true}}
+  try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith(LSK+'t-')){const id=k.slice(LSK.length+2);if(!o[id])o[id]={thumb:localStorage.getItem(k),full:localStorage.getItem(LSK+'f-'+id)||localStorage.getItem(k)}}}}catch(e){}return o},
+ async putMany(ph){if(!IDB_BAD){try{await withTO(GDB.clear(),6000)}catch(e){IDB_BAD=true}}let bad=0;for(const k of Object.keys(ph)){try{await PH.put(k,ph[k])}catch(e){bad++}}return bad}};
 const GAL=()=>S.gallery||(S.gallery=[]);
 const gOf=u=>GAL().filter(p=>p.userId===u);
 const CY=()=>new Date().getFullYear();
@@ -689,7 +701,7 @@ function gStage(){const st=$('.stage');if(!st)return;const w=st.clientWidth,h=st
  st.style.perspective=Math.round(1.6*D)+'px';st.style.setProperty('--d',D+'px');st.style.setProperty('--fw',Math.round(Math.min(w*(h>w?.2:.17),h*.29))+'px');st.style.setProperty('--fws',Math.round(Math.min(D*.29,h*.29))+'px')}
 function hydrate(){document.querySelectorAll('img[data-pid]:not([data-h])').forEach(im=>{im.dataset.h=1;const id=im.dataset.pid,full=im.dataset.full;
  const set=v=>{if(v){im.src=v;return}const m=im.closest('.xm,.lbi');if(m)m.classList.add('gone');im.remove()};
- if(!full&&TH.has(id))return set(TH.get(id));GDB.get(id).then(v=>{if(v&&v.thumb)TH.set(id,v.thumb);set(v&&(full?v.full:v.thumb))}).catch(()=>set(null))})}
+ if(full&&FULLC.has(id))return set(FULLC.get(id));if(!full&&TH.has(id))return set(TH.get(id));PH.get(id).then(v=>{if(v&&v.thumb)TH.set(id,v.thumb);if(!im.isConnected)return;set(v&&(full?v.full:v.thumb))}).catch(()=>set(null))})}
 function gSwipe(){const w=$('#rw');if(!w)return;let x0=null;w.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});
  w.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<70)return;const nr=V.g.r+(dx<0?1:-1);if(nr>=0&&nr<ROOMS){V.g.r=nr;render()}})}
 addEventListener('resize',()=>{clearTimeout(gRz);gRz=setTimeout(()=>{if(V.menu==='gallery')render()},150)});
@@ -706,24 +718,27 @@ function gAddHTML(){const n=V.gn,u=U(n.u),fl=gFl(n.f);
  <div class="gprev">${n.busy?'⏳ 그림을 준비하고 있어요…':n.img?`<img src="${n.img.thumb}" alt="고른 그림">`:'아직 고른 그림이 없어요'}</div>
  <label>설명</label><textarea id="g-desc" maxlength="80" placeholder="예: 우리 가족 소풍 그림">${esc(n.desc)}</textarea>
  <label>등록 날짜</label><input id="g-date" type="date" max="${todayStr()}" value="${n.date}">
- <div class="row"><button class="btn g" data-act="close">취소</button><button class="btn" data-act="gsave" ${n.img&&!n.busy?'':'disabled'}>🖼️ 액자에 걸기</button></div></div></div>`}
+ <div class="row"><button class="btn g" data-act="close">취소</button><button class="btn" data-act="gsave" ${n.img&&!n.busy&&!n.saving?'':'disabled'}>${n.saving?'⏳ 거는 중…':'🖼️ 액자에 걸기'}</button></div></div></div>`}
 function gFlHTML(){const f=V.gf;return `<div class="ov"><div class="sheet" style="width:min(540px,100%)"><div class="hd"><h2>${f.id?'✏️ 층 이름 바꾸기':'➕ 새 층 추가'}</h2><button class="btn g" data-act="close">닫기</button></div>
  <label>층 이름</label><input id="gf-name" maxlength="16" value="${esc(f.name)}" placeholder="예: ${CY()+1}년 관"><div class="chips">${[CY()-1,CY(),CY()+1].map(y=>`<button class="chip" data-act="gfpick" data-v="${y}년 관">${y}년 관</button>`).join('')}</div>
  ${f.id?'':`<div class="hint" style="margin-top:6px">새 층은 맨 위에 생기고, 전시실 ${ROOMS}개(액자 ${ROOMS*SLOTS}개)가 함께 만들어져요.</div>`}
  <div class="row"><button class="btn g" data-act="close">취소</button><button class="btn" data-act="gfsave">저장</button></div></div></div>`}
 function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onerror=rej;fr.onload=()=>{const im=new Image();im.onerror=rej;im.onload=()=>{
  const mk=(m,q)=>{const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)};
- res({full:mk(1600,.85),thumb:mk(480,.8)})};im.src=fr.result};fr.readAsDataURL(file)})}
+ res({full:mk(1600,.85),thumb:mk(480,.8),lite:{full:mk(1024,.7),thumb:mk(320,.7)}})};im.src=fr.result};fr.readAsDataURL(file)})}
 document.addEventListener('change',e=>{if(!/^g-(cam|alb)$/.test(e.target.id)||!e.target.files[0]||!V.gn)return;const n=V.gn,f=e.target.files[0];n.desc=$('#g-desc').value;n.date=$('#g-date').value||n.date;n.busy=true;renderModal();
  shrink(f).then(r=>{n.img=r}).catch(()=>toast('그림을 열 수 없어요. 다른 사진을 골라 주세요')).finally(()=>{n.busy=false;if(V.modal&&V.modal.type==='gadd'&&V.gn===n)renderModal()})});
-async function gsave(){const n=V.gn;if(!n||!n.img||n.saving)return;const desc=$('#g-desc').value.trim(),date=$('#g-date').value;
+async function gsave(){const n=V.gn;if(!n||!n.img||n.saving)return;const desc=$('#g-desc').value.trim(),date=$('#g-date').value;n.desc=desc;n.date=date||n.date;
  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date>todayStr())return toast('날짜를 확인해 주세요');
  if(!gFl(n.f))return toast('층을 찾을 수 없어요');if(gAt(n.f,n.r,n.k)){const s=gFree(n.f,n.r);if(!s)return toast('이 층의 액자가 꽉 찼어요');[n.r,n.k]=s}
- n.saving=true;const id=uid();try{await GDB.put(id,n.img)}catch(e){n.saving=false;return toast('사진을 저장하지 못했어요 😢')}TH.set(id,n.img.thumb);
+ n.saving=true;renderModal();const id=uid();let how;
+ try{how=await PH.put(id,n.img)}catch(e){n.saving=false;renderModal();V.top={title:'😢 사진을 저장하지 못했어요',msg:'기기 저장 공간이 부족해요.<br>안 쓰는 그림을 내리거나, 사파리에서 바로 열어 주세요.'};renderModal();return}
+ TH.set(id,how==='idb'?n.img.thumb:n.img.lite.thumb);FULLC.set(id,n.img.full);
  GAL().push({id,userId:n.u,floorId:n.f,room:n.r,slot:n.k,date,desc,created:nowStr()});save();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
- V.g={v:'room',u:n.u,f:n.f,r:n.r};V.gn=null;V.modal=null;V.menu='gallery';renderModal();render();toast('🖼️ 제'+(n.r+1)+'전시실에 걸었어요!');burst(VW()/2,VH()/2,20)}
+ V.g={v:'room',u:n.u,f:n.f,r:n.r};V.gn=null;V.modal=null;V.menu='gallery';renderModal();render();toast('🖼️ 제'+(n.r+1)+'전시실에 걸었어요!');burst(VW()/2,VH()/2,20);
+ S.settings=S.settings||{};if(how==='ls'&&!S.settings.phWarn){S.settings.phWarn=1;save();V.top={title:'📦 사진을 작게 저장했어요',msg:'이 화면에서는 사진 보관소를 쓸 수 없어서<br>기기 저장소에 작은 크기로 저장했어요.<br><small>사파리에서 바로 열거나 홈 화면 앱으로 쓰면 더 많이, 더 선명하게 저장돼요.</small>'};renderModal()}}
 async function bprep(){if(!GAL().length)return backup();toast('📦 사진까지 담아서 백업 파일을 만드는 중…');
- try{const ks=await GDB.keys(),vs=await GDB.all(),ph={};ks.forEach((k,i)=>ph[k]=vs[i]);BF=JSON.stringify(Object.assign({},S,{photos:ph}))}catch(e){BF=null;return toast('사진을 읽지 못했어요')}
+ try{const ph=await PH.all();BF=JSON.stringify(Object.assign({},S,{photos:ph}))}catch(e){BF=null;return toast('사진을 읽지 못했어요')}
  renderModal();toast('✅ 준비됐어요! "백업 저장하기"를 눌러요')}
 let AC=null,alT=null;
 document.addEventListener('pointerdown',()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}});
@@ -742,7 +757,7 @@ function backup(str){const o=str||JSON.stringify(S),n='할일점수_백업_'+tod
  try{const f=new File([o],n,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(ok).catch(()=>{});return}}catch(e){}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([o],{type:'application/json'}));a.download=n;document.body.appendChild(a);a.click();a.remove();ok()}
 document.addEventListener('change',e=>{if(e.target.id!=='imp-file'||!e.target.files[0])return;const fr=new FileReader();fr.onload=()=>{try{const o=JSON.parse(fr.result);if(!o||!Array.isArray(o.users)||!o.users.length||!Array.isArray(o.tasks)||!Array.isArray(o.rewards))throw 0;
- V.top={title:'📥 백업 불러오기',msg:'지금 데이터가 <b>백업 내용으로 바뀌어요</b>.<br>계속할까요?',ok:()=>{const ph=o.photos;delete o.photos;S=o;migrate();S.settings=S.settings||{};applySet();save();V.user=S.users[0].id;V.puser=V.ruser=V.user;V.date=todayStr();settle();renderModal();render();toast('✅ 불러왔어요');if(ph)GDB.clear().then(()=>Promise.all(Object.keys(ph).map(k=>GDB.put(k,ph[k])))).then(()=>{TH.clear();render()}).catch(()=>toast('사진 복원에 실패했어요'))}}}catch(x){V.top={title:'파일 확인',msg:'올바른 백업 파일이 아니에요.'}}renderModal()};fr.readAsText(e.target.files[0]);e.target.value=''});
+ V.top={title:'📥 백업 불러오기',msg:'지금 데이터가 <b>백업 내용으로 바뀌어요</b>.<br>계속할까요?',ok:()=>{const ph=o.photos;delete o.photos;S=o;migrate();S.settings=S.settings||{};applySet();save();V.user=S.users[0].id;V.puser=V.ruser=V.user;V.date=todayStr();settle();renderModal();render();toast('✅ 불러왔어요');if(ph)PH.putMany(ph).then(bad=>{TH.clear();FULLC.clear();render();if(bad)toast('사진 '+bad+'장은 저장 공간이 부족해 복원하지 못했어요')})}}}catch(x){V.top={title:'파일 확인',msg:'올바른 백업 파일이 아니에요.'}}renderModal()};fr.readAsText(e.target.files[0]);e.target.value=''});
 function tick(){const t=todayStr();if(t!==V.today){settle();if(V.date===V.today)V.date=t;V.today=t;render()}}
 setInterval(tick,15000);document.addEventListener('visibilitychange',tick);
 const cfg=()=>Object.assign({alarm:true,ah:8,am:0,adays:[1,2,3,4,5],talarm:true,tah:19,tam:0,tadays:[0,1,2,3,4,5,6],idle:3,nightOn:true,ns:22,ne:7,wake:true,nightSleep:true,loc:'파주 동패동',lat:37.72,lon:126.74},S.settings||{});
