@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- [PWA] 홈 화면 앱 설정 -->
 <title>우리집 할 일 점수</title>
 <meta name="format-detection" content="telephone=no">
@@ -127,7 +127,7 @@ input{font:inherit;font-size:26px;padding:10px 14px;min-height:60px;border-radiu
 
 /* ===== 반응형 ===== */
 @supports(height:100dvh){html,body{height:100dvh}}
-:root.vhset,:root.vhset body{height:var(--appH)}
+:root.vhset{height:var(--appH)}:root.vhset body{height:100%}
 .card .tt{min-width:0;word-break:keep-all;overflow-wrap:anywhere}.card .pt{white-space:nowrap}
 .sp,.cur1 h1,.tab{word-break:keep-all}.cur1{overflow:auto;padding:8px}
 #alm .go{max-width:calc(100% - 32px);padding:0 24px;font-size:min(40px,6.5vw)}
