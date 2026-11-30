@@ -140,7 +140,7 @@ input{font:inherit;font-size:26px;padding:10px 14px;min-height:60px;border-radiu
  .side{gap:8px}.box{padding:10px}.box .sc{font-size:44px}.box .nm,.hint{font-size:17px}.bar{height:14px;margin:6px 0}.sb{height:50px;font-size:19px;border-radius:16px}
  .sch{gap:8px}.sp{padding:6px;font-size:16px;border-radius:16px}.sp b{font-size:28px}
  .cur1 .e{font-size:min(calc(var(--vh,1vh) * 16),76px)}.cur1 h1{font-size:min(calc(var(--vh,1vh) * 8),36px)}.go{height:66px;font-size:28px;border-radius:22px}}
-@media (orientation:portrait),(max-width:600px){
+@media (orientation:portrait){
  #app{flex-direction:column;padding:10px 12px;gap:10px}
  .rail{order:2;width:100%;flex-direction:row;gap:8px}
  .mn{flex:1;height:66px;flex-direction:row;gap:8px;font-size:18px;border-radius:20px;margin-top:0!important}.mn span{font-size:30px}
@@ -157,7 +157,7 @@ input{font:inherit;font-size:26px;padding:10px 14px;min-height:60px;border-radiu
  .sch{overflow-y:auto;gap:12px}.sprow{gap:8px}.sp{padding:8px;font-size:18px}.sp b{font-size:34px}
  .cur1{flex:1 0 auto;min-height:260px}.go{height:88px;font-size:32px;width:100%;padding:0 16px;flex:none}.sch>.sb{flex:none}
  .rg{grid-template-columns:repeat(2,1fr)}.sum{grid-template-columns:repeat(2,1fr)}.cd{min-height:60px}.pad button{height:68px}.sheet h2{font-size:24px}}
-@media (max-width:600px){
+@media (orientation:portrait) and (max-width:600px){
  .tasks{grid-template-columns:1fr}.dt{font-size:19px}.dw{font-size:16px}.datebox{order:1}.pbtn{order:2}.tabs{order:3;flex:1 1 100%}.tab{height:56px;font-size:22px}.tab small{font-size:17px}
  .mn{flex-direction:column;gap:2px;height:62px;font-size:14px}.mn span{font-size:26px}.card{font-size:22px}
  .sprow{display:grid;grid-template-columns:1fr 1fr}.sp b{font-size:30px}.sp{font-size:16px}
@@ -172,7 +172,7 @@ input{font:inherit;font-size:26px;padding:10px 14px;min-height:60px;border-radiu
 .pl.ok{background:var(--greenbg);border-color:var(--green);color:var(--green)}.pl.ok .ck2{color:var(--green)}.pl.ok .e{animation:pop .5s}
 .tprog{padding:12px 20px;text-align:left}.tprog .hint{font-size:24px}.tprog small{font-size:20px;color:var(--muted)}.tprog.ok{background:var(--greenbg);border-color:var(--green)}.tprog.ok .bar i{background:var(--green)}
 @media (orientation:landscape) and (max-height:560px){.plg{gap:8px}.pl{font-size:22px;border-radius:20px;flex-direction:row;gap:10px}.pl .e{font-size:40px}.pl .ck2{font-size:15px}.tprog{padding:6px 14px}.tprog .hint{font-size:16px}}
-@media (orientation:portrait),(max-width:600px){.plg{flex:1 0 auto;grid-auto-rows:minmax(150px,1fr);gap:10px}.pl{font-size:30px}.pl .e{font-size:64px}.pl .ck2{font-size:18px}.tprog .hint{font-size:19px}}
+@media (orientation:portrait){.plg{flex:1 0 auto;grid-auto-rows:minmax(150px,1fr);gap:10px}.pl{font-size:30px}.pl .e{font-size:64px}.pl .ck2{font-size:18px}.tprog .hint{font-size:19px}}
 
 /* ===== 갤러리 ===== */
 .gal .datebox{min-width:0}.gadd{flex:none}
@@ -234,10 +234,10 @@ label.gbtn{margin:0;min-height:120px;border-radius:24px;background:var(--bg);bor
 .gprev{height:200px;border-radius:20px;background:var(--bg);display:grid;place-items:center;color:var(--muted);font-size:20px;font-weight:800;overflow:hidden;padding:8px}.gprev img{max-width:100%;max-height:100%;object-fit:contain;border:6px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 @media (orientation:landscape) and (max-height:560px){.flr{padding:6px 10px}.flr .fn{width:44px;height:44px;font-size:18px}.flr .fy{font-size:20px}.np{font-size:16px;padding:4px 10px}.np small{font-size:12px}.lbi img{max-height:calc(calc(var(--vh,1vh) * 100) - 40px)}
  .rtabs .chip{min-height:40px;font-size:15px}.rtabs .chip small{display:none}.door{min-height:40px;padding:0 12px;font-size:16px;bottom:8px}.door small{font-size:13px}}
-@media (orientation:portrait),(max-width:600px){.gfl{flex-direction:column}.gmini{width:auto;height:auto;flex:0 0 28%;min-height:0;justify-content:center}.gb{flex:1 1 0}.gal .top .gadd{order:2}.gl{gap:3%;padding:4% 3% 3%}.np{font-size:19px;padding:6px 10px}.np small{font-size:14px}
+@media (orientation:portrait){.gfl{flex-direction:column}.gmini{width:auto;height:auto;flex:0 0 28%;min-height:0;justify-content:center}.gb{flex:1 1 0}.gal .top .gadd{order:2}.gl{gap:3%;padding:4% 3% 3%}.np{font-size:19px;padding:6px 10px}.np small{font-size:14px}
  .lbx{flex-direction:column;height:auto;max-height:100%;overflow:auto}.lbi img{max-height:calc(var(--vh,1vh) * 52)}.lbs{width:auto}.gal .top .gadd{min-height:52px;padding:0 14px;font-size:18px}
  .flr .th img{width:40px;height:50px}.flr .fy{font-size:24px}.stage{perspective-origin:50% 44%}.bw .hang,.lw .hang,.rw3 .hang{top:33%}.door{min-height:48px;font-size:18px}}
-@media (max-width:600px){.flr .th{display:none}.flr.mg{flex-wrap:wrap}.flr.mg .fa{width:100%}.gpick label.gbtn{min-height:96px;font-size:36px}label.gbtn b{font-size:18px}.gprev{height:160px}.rtabs{gap:4px}.rtabs .chip{font-size:14px;min-height:48px;padding:0 4px}.rtabs .chip small{font-size:11px}.door{min-height:42px;padding:0 12px;font-size:16px;bottom:8px}.door small{display:none}}
+@media (orientation:portrait) and (max-width:600px){.flr .th{display:none}.flr.mg{flex-wrap:wrap}.flr.mg .fa{width:100%}.gpick label.gbtn{min-height:96px;font-size:36px}label.gbtn b{font-size:18px}.gprev{height:160px}.rtabs{gap:4px}.rtabs .chip{font-size:14px;min-height:48px;padding:0 4px}.rtabs .chip small{font-size:11px}.door{min-height:42px;padding:0 12px;font-size:16px;bottom:8px}.door small{display:none}}
 
 /* ===== 아이패드 미니·사파리 대응 ===== */
 #app{min-height:0}.pane{min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
@@ -249,7 +249,7 @@ label.gbtn{margin:0;min-height:120px;border-radius:24px;background:var(--bg);bor
 .lbx{max-height:calc(var(--appH,100vh) - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 @media (orientation:portrait){.gmini{flex-basis:22%}}
 @media (orientation:landscape) and (max-height:560px){.mn{flex:1 1 0;min-height:0}}
-@media (orientation:portrait),(max-width:600px){.mn{flex:1 1 0;min-height:0}.rail{overflow:visible}}
+@media (orientation:portrait){.mn{flex:1 1 0;min-height:0}.rail{overflow:visible}}
 
 /* ===== 아이패드 미니 가로 중심 레이아웃 ===== */
 @media (orientation:landscape){
@@ -287,6 +287,20 @@ label.gbtn{margin:0;min-height:120px;border-radius:24px;background:var(--bg);bor
  .tprog{padding:8px 16px}.tprog .hint{font-size:19px}.pl{font-size:min(calc(var(--vh,1vh) * 5.5),36px)}.plg{gap:12px}
  .rtabs .chip{min-height:44px;font-size:17px}.rtabs .chip small{font-size:12px}.gal .top .btn{min-height:50px;font-size:18px;padding:0 16px}
  .np{font-size:20px;padding:6px 14px}.np small{font-size:15px}.flr{padding:8px 12px;margin-top:10px}.flr .fn{width:50px;height:50px;font-size:20px}.flr .fy{font-size:24px}.flr .fy small{font-size:15px}.gb h2{font-size:24px}
+}
+/* ===== 좁은 가로(확대·분할화면) 보정: 세로 레일·카드·사이드바 유지 ===== */
+@media (orientation:landscape) and (max-width:760px){
+ #app{padding:8px 10px;gap:8px}.pane,.top{gap:8px}
+ .rail{width:66px;gap:6px}.mn{font-size:11px;border-radius:14px;gap:2px}.mn span{font-size:22px}
+ .side{width:170px;gap:6px}.box{padding:8px;border-radius:16px}.box .sc{font-size:34px}.box .nm,.hint{font-size:14px}
+ .bar{height:10px;margin:4px 0}.sb{height:40px;font-size:15px;border-radius:12px}
+ .tab{height:48px;font-size:18px;border-radius:16px}.tab small{font-size:15px}
+ .nav{width:40px;height:40px;font-size:16px;border-radius:12px}.dt{font-size:16px}.dw{font-size:13px}
+ .pbtn{width:54px;height:48px;font-size:12px;border-radius:14px}
+ .main{min-width:0}.tasks{min-width:0;gap:8px;padding:2px 2px 8px}
+ .card{min-height:64px;font-size:19px;padding:6px 10px;gap:8px}.card .em{font-size:32px}.ck{width:44px;height:44px;font-size:24px;border-width:3px}
+ .go{height:56px;font-size:22px;border-radius:18px;width:100%;padding:0 12px}
+ .cur1{min-height:0}.cur1 .e{font-size:min(calc(var(--vh,1vh) * 14),60px)}.cur1 h1{font-size:min(calc(var(--vh,1vh) * 8),30px)}
 }
 </style>
 </head>
