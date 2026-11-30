@@ -247,20 +247,47 @@ label.gbtn{margin:0;min-height:120px;border-radius:24px;background:var(--bg);bor
 .ov{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet{max-height:calc(var(--appH,100vh) - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));-webkit-overflow-scrolling:touch}
 .lbx{max-height:calc(var(--appH,100vh) - 40px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
-@media (orientation:landscape) and (max-height:780px) and (min-height:561px){
- #app{padding:10px 14px;gap:10px}.pane,.top,.main{gap:10px}.rail{width:96px;gap:10px}.mn{flex-basis:92px;font-size:16px}.mn span{font-size:32px}
- .nav{width:54px;height:54px;border-radius:16px;font-size:22px}.dt{font-size:22px}.dw{font-size:18px}.datebox{min-width:0}
- .tab{height:70px;font-size:30px;border-width:3px}.tab small{font-size:22px}.pbtn{width:74px;height:70px;font-size:16px}
- .card{min-height:92px;font-size:26px;padding:10px 16px}.card .em{font-size:44px}.ck{width:56px;height:56px;font-size:32px;border-width:4px}
- .side{width:260px;gap:10px}.box{padding:12px}.box .sc{font-size:54px}.box .nm{font-size:20px}.hint{font-size:19px}.bar{height:18px;margin:8px 0}.sb{height:58px;font-size:21px}.past{padding:8px;font-size:18px}
- .sp{padding:8px;font-size:20px}.sp b{font-size:36px}.go{height:90px;font-size:34px}.sch{gap:12px}
- .pl{font-size:min(5.5vh,36px)}.tprog{padding:8px 16px}.tprog .hint{font-size:20px}
- .rtabs .chip{min-height:48px;font-size:18px}.rtabs .chip small{font-size:13px}.np{font-size:20px;padding:6px 14px}.np small{font-size:15px}
- .flr{padding:10px 14px}.flr .fn{width:54px;height:54px;font-size:22px}.flr .fy{font-size:26px}}
 @media (orientation:portrait){.gmini{flex-basis:22%}}
 @media (orientation:landscape) and (max-height:560px){.mn{flex:1 1 0;min-height:0}}
 @media (orientation:portrait),(max-width:600px){.mn{flex:1 1 0;min-height:0}.rail{overflow:visible}}
-@media (orientation:landscape) and (max-height:780px) and (min-height:561px){.card{font-size:24px;gap:12px}.card .em{font-size:40px}.card small{font-size:15px!important}}
+
+/* ===== 아이패드 미니 가로 중심 레이아웃 ===== */
+@media (orientation:landscape){
+ .tasks.fit{grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(56px,1fr));align-content:stretch;--ch:120px;--cw:380px}
+ .tasks.fit .card{min-height:0;height:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr auto auto 1fr;column-gap:min(calc(var(--ch) * .12),calc(var(--cw) * .045),18px);row-gap:2px;align-items:center;
+  padding:0 min(calc(var(--ch) * .13),calc(var(--cw) * .05),22px);font-size:clamp(17px,min(calc(var(--ch) * .22),calc(var(--cw) * .085)),34px);border-radius:clamp(16px,calc(var(--ch) * .2),28px)}
+ .tasks.fit .card .em{grid-row:1/5;font-size:clamp(26px,min(calc(var(--ch) * .46),calc(var(--cw) * .17)),70px);line-height:1}
+ .tasks.fit .card .tt{grid-column:2;grid-row:2;align-self:end;line-height:1.15}
+ .tasks.fit .card .pt{grid-column:2;grid-row:3;align-self:start;font-size:clamp(13px,min(calc(var(--ch) * .14),calc(var(--cw) * .05)),22px)}
+ .tasks.fit .card .ck{grid-column:3;grid-row:1/5;width:clamp(34px,min(calc(var(--ch) * .46),calc(var(--cw) * .16)),70px);height:clamp(34px,min(calc(var(--ch) * .46),calc(var(--cw) * .16)),70px);font-size:clamp(20px,min(calc(var(--ch) * .28),calc(var(--cw) * .1)),42px);border-width:clamp(3px,calc(var(--ch) * .04),5px)}
+ .tasks.fit .card small{font-size:clamp(11px,min(calc(var(--ch) * .11),calc(var(--cw) * .042)),16px)!important;line-height:1.2;margin-top:2px}
+ /* 대기화면: 시계 왼쪽 · 날씨 오른쪽 */
+ #stby{padding:calc(14px + env(safe-area-inset-top,0px)) 24px calc(12px + env(safe-area-inset-bottom,0px));gap:8px}
+ .sbw{flex-direction:row;gap:3vw;align-items:stretch}
+ .sbl{flex:1.1 1 0;gap:1vh}.sbr{flex:1 1 0;display:flex!important;flex-direction:column;justify-content:center;gap:calc(var(--vh,1vh) * 1.6)}
+ .sbt{gap:1.5vw;flex-wrap:wrap}
+ .sbi{font-size:min(7vw,calc(var(--vh,1vh) * 12))}#sb-clock{font-size:min(14vw,calc(var(--vh,1vh) * 30))}
+ #sb-date{font-size:min(2.6vw,calc(var(--vh,1vh) * 5))}#sb-wd{font-size:min(3.2vw,calc(var(--vh,1vh) * 6))}
+ .wc{padding:calc(var(--vh,1vh) * 1.2) 16px;gap:14px}.we{font-size:calc(var(--vh,1vh) * 8)}.wt{font-size:calc(var(--vh,1vh) * 6.5)}.wt small{font-size:calc(var(--vh,1vh) * 3.2)}
+ .wl{font-size:calc(var(--vh,1vh) * 2.8)}.wp{font-size:calc(var(--vh,1vh) * 2.8)}
+ .hr{grid-template-columns:repeat(3,1fr)!important;gap:calc(var(--vh,1vh) * 1)}
+ .hc{padding:calc(var(--vh,1vh) * .6) 2px;display:grid;grid-template-columns:auto auto;align-items:center;justify-content:center;column-gap:8px}
+ .hc div:nth-child(1){grid-column:1/-1;font-size:calc(var(--vh,1vh) * 2.4)}.hc div:nth-child(2){font-size:calc(var(--vh,1vh) * 4.2)}.hc div:nth-child(3){font-size:calc(var(--vh,1vh) * 3.4)}.hc div:nth-child(4){grid-column:1/-1;font-size:calc(var(--vh,1vh) * 2.1)}
+ .sbh{font-size:min(20px,calc(var(--vh,1vh) * 3))}
+}
+@media (orientation:landscape) and (max-height:820px) and (min-height:561px){
+ #app{padding:8px 12px;gap:10px}.pane,.main{gap:10px}.top{gap:10px}
+ .rail{width:84px;gap:8px}.mn{flex-basis:84px;min-height:58px;font-size:13px;border-radius:18px;border-width:2px;gap:2px}.mn span{font-size:28px}
+ .datebox{min-width:0;gap:6px}.nav{width:46px;height:46px;border-radius:14px;font-size:18px;border-width:2px}.dt{font-size:18px}.dw{font-size:14px}
+ .tabs{gap:8px}.tab{height:56px;border-radius:18px;font-size:24px;gap:10px;border-width:3px}.tab small{font-size:18px}.tab.on{box-shadow:0 4px 0 rgba(0,0,0,.2)}
+ .pbtn{width:62px;height:56px;border-radius:16px;font-size:13px;line-height:1.2}
+ .side{width:210px;gap:8px}.box{padding:10px;border-radius:20px}.box .nm{font-size:16px}.box .sc{font-size:44px}.hint{font-size:16px}.bar{height:12px;margin:6px 0}
+ .sb{height:46px;border-radius:14px;font-size:17px}.past{padding:8px;font-size:15px;border-radius:14px}
+ .sch{gap:10px}.sp{padding:6px;font-size:18px;border-radius:18px}.sp b{font-size:32px}.cur1 .e{font-size:min(calc(var(--vh,1vh) * 20),130px)}.cur1 h1{font-size:min(calc(var(--vh,1vh) * 8),54px)}.go{height:84px;font-size:32px;border-radius:24px}
+ .tprog{padding:8px 16px}.tprog .hint{font-size:19px}.pl{font-size:min(calc(var(--vh,1vh) * 5.5),36px)}.plg{gap:12px}
+ .rtabs .chip{min-height:44px;font-size:17px}.rtabs .chip small{font-size:12px}.gal .top .btn{min-height:50px;font-size:18px;padding:0 16px}
+ .np{font-size:20px;padding:6px 14px}.np small{font-size:15px}.flr{padding:8px 12px;margin-top:10px}.flr .fn{width:50px;height:50px;font-size:20px}.flr .fy{font-size:24px}.flr .fy small{font-size:15px}.gb h2{font-size:24px}
+}
 </style>
 </head>
 <body>
@@ -344,13 +371,16 @@ function renderTodo(){
  <div class="datebox"><button class="nav" data-act="prev">◀</button><div><div class="dt">${dd.getFullYear()}년 ${dd.getMonth()+1}월 ${dd.getDate()}일</div><div class="dw">${DN[dd.getDay()]}요일${isT?' (오늘)':''}</div></div><button class="nav" data-act="next" ${isT?'disabled':''}>▶</button></div>
  <div class="tabs">${S.users.map(x=>`<button class="tab ${x.id===u.id?'on':''}" style="--c:${x.color};--ci:${x.ink}" data-act="user" data-u="${x.id}">${esc(x.name)} <small>⭐<span data-bal="${x.id}">${shown[x.id]!==undefined?shown[x.id]:bal(x.id)}</span>점</small></button>`).join('')}</div>
  <button class="pbtn" data-act="parent">🔒<br>부모님</button></div>
- <div class="main"><div class="tasks">${cards}</div><aside class="side">
+ <div class="main"><div class="tasks fit" style="--cols:${list.length>8?3:2};--rows:${Math.max(1,Math.ceil(list.length/(list.length>8?3:2)))}">${cards}</div><aside class="side">
  ${isT?'':`<div class="past">👀 지난 날짜는 보기만 해요</div><button class="sb" data-act="today">오늘로 가기 📅</button>`}
  <div class="box"><div class="nm">${esc(u.name)}의 점수</div><div class="sc">⭐<span data-bal="${u.id}">${shown[u.id]!==undefined?shown[u.id]:bal(u.id)}</span></div></div>
  <div class="box"><div class="hint">${isT?'오늘':'이 날'} ${done} / ${list.length} 완료</div><div class="bar"><i style="width:${list.length?done/list.length*100:0}%"></i></div><div class="hint">${got?'🎉 보너스 +'+BONUS+'점 받았어요!':list.length?'다 하면 보너스 +'+BONUS+'점! 🎁':'😴'}</div></div>
  <button class="sb" data-act="hist">📜 점수 기록</button><button class="sb" data-act="rview">🎁 보상 보기</button><button class="sb" data-act="standby">🕐 대기화면</button></aside></div></div>`;
- V.pop=null;countUp();
+ V.pop=null;countUp();tFit();
 }
+function tFit(){const t=$('.tasks.fit');if(!t||!list0(t))return;const cs=getComputedStyle(t),r=+cs.getPropertyValue('--rows')||1,c=+cs.getPropertyValue('--cols')||2,gap=parseFloat(cs.rowGap)||12,cg=parseFloat(cs.columnGap)||12,h=(t.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-gap*(r-1))/r,w=(t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-cg*(c-1))/c;t.style.setProperty('--ch',Math.max(56,Math.min(220,h))+'px');t.style.setProperty('--cw',Math.max(150,w)+'px')}
+const list0=t=>t.querySelector('.card');
+addEventListener('resize',()=>{if(!R[V.menu]&&V.menu!=='gallery')tFit()});
 function countUp(){S.users.forEach(u=>{const to=bal(u.id),from=shown[u.id]===undefined?to:shown[u.id];shown[u.id]=to;if(from===to)return;const t0=performance.now();(function f(n){const p=Math.min(1,(n-t0)/700);const v=Math.round(from+(to-from)*p);document.querySelectorAll('[data-bal="'+u.id+'"]').forEach(e=>e.textContent=v);if(p<1)requestAnimationFrame(f)})(t0)})}
 
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)}
