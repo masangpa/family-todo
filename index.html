@@ -289,21 +289,29 @@ label.gbtn{margin:0;min-height:120px;border-radius:24px;background:var(--bg);bor
  .np{font-size:20px;padding:6px 14px}.np small{font-size:15px}.flr{padding:8px 12px;margin-top:10px}.flr .fn{width:50px;height:50px;font-size:20px}.flr .fy{font-size:24px}.flr .fy small{font-size:15px}.gb h2{font-size:24px}
 }
 /* ===== 좁은 가로(확대·분할화면) 보정: 세로 레일·카드·사이드바 유지 ===== */
-@media (orientation:landscape) and (max-width:760px){
+@media (orientation:landscape) and (max-width:820px){
  #app{padding:8px 10px;gap:8px}.pane,.top{gap:8px}
- .rail{width:66px;gap:6px}.mn{font-size:11px;border-radius:14px;gap:2px}.mn span{font-size:22px}
- .side{width:170px;gap:6px}.box{padding:8px;border-radius:16px}.box .sc{font-size:34px}.box .nm,.hint{font-size:14px}
- .bar{height:10px;margin:4px 0}.sb{height:40px;font-size:15px;border-radius:12px}
- .tab{height:48px;font-size:18px;border-radius:16px}.tab small{font-size:15px}
- .nav{width:40px;height:40px;font-size:16px;border-radius:12px}.dt{font-size:16px}.dw{font-size:13px}
- .pbtn{width:54px;height:48px;font-size:12px;border-radius:14px}
- .main{min-width:0}.tasks{min-width:0;gap:8px;padding:2px 2px 8px}
- .card{min-height:64px;font-size:19px;padding:6px 10px;gap:8px}.card .em{font-size:32px}.ck{width:44px;height:44px;font-size:24px;border-width:3px}
+ .rail{width:64px;gap:6px}.mn{min-height:48px;font-size:11px;border-radius:14px;gap:2px}.mn span{font-size:22px}
+ .nav{width:36px;height:36px;font-size:15px;border-radius:10px}
+ .datebox{min-width:0;gap:4px}.dt{font-size:14px;white-space:nowrap}.dw{font-size:12px;white-space:nowrap}
+ .tabs{gap:6px}.tab{height:46px;font-size:17px;border-radius:14px;gap:6px;border-width:3px}.tab small{font-size:13px}.tab.on{box-shadow:0 3px 0 rgba(0,0,0,.2)}
+ .pbtn{width:auto;min-width:58px;padding:0 10px;height:46px;font-size:12px;white-space:nowrap;border-radius:14px;line-height:1.15}
+ .side{width:170px;gap:6px}.box{padding:8px;border-radius:16px}.box .sc{font-size:32px}.box .nm,.hint{font-size:13px}
+ .bar{height:10px;margin:4px 0}.sb{height:38px;font-size:14px;border-radius:12px}.past{padding:8px;font-size:13px;border-radius:14px}
+ .main{min-width:0}.tasks{min-width:0;padding:2px 2px 8px}
+ /* 2열 유지 + 카드 내부 콤팩트: 제목이 한 글자씩 세로로 쪼개지지 않게 */
+ .tasks.fit{gap:8px}
+ .tasks.fit .card{padding:6px 8px;column-gap:6px;border-radius:16px;overflow:hidden}
+ .tasks.fit .card .em{font-size:26px}
+ .tasks.fit .card .tt{font-size:14px;line-height:1.2}
+ .tasks.fit .card .pt{font-size:11px}
+ .tasks.fit .card .ck{width:32px;height:32px;font-size:18px;border-width:3px}
+ .tasks.fit .card small{font-size:10px!important}
  .go{height:56px;font-size:22px;border-radius:18px;width:100%;padding:0 12px}
  .cur1{min-height:0}.cur1 .e{font-size:min(calc(var(--vh,1vh) * 14),60px)}.cur1 h1{font-size:min(calc(var(--vh,1vh) * 8),30px)}
 }
-/* 좁은 가로에서 카드가 뭉개지지 않게 한 줄 목록으로 */
-@media (orientation:landscape) and (max-width:620px){
+/* 아주 좁은 가로(520px 이하)에서만 한 줄 목록으로 */
+@media (orientation:landscape) and (max-width:520px){
  .tasks.fit{grid-template-columns:1fr;grid-template-rows:none;align-content:start}
  .tasks.fit .card{height:auto;min-height:66px}
  .tasks.fit .card .em{font-size:34px}.tasks.fit .card .tt{font-size:19px}.tasks.fit .card .pt{font-size:14px}
