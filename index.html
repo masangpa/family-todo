@@ -302,6 +302,13 @@ label.gbtn{margin:0;min-height:120px;border-radius:24px;background:var(--bg);bor
  .go{height:56px;font-size:22px;border-radius:18px;width:100%;padding:0 12px}
  .cur1{min-height:0}.cur1 .e{font-size:min(calc(var(--vh,1vh) * 14),60px)}.cur1 h1{font-size:min(calc(var(--vh,1vh) * 8),30px)}
 }
+/* 좁은 가로에서 카드가 뭉개지지 않게 한 줄 목록으로 */
+@media (orientation:landscape) and (max-width:620px){
+ .tasks.fit{grid-template-columns:1fr;grid-template-rows:none;align-content:start}
+ .tasks.fit .card{height:auto;min-height:66px}
+ .tasks.fit .card .em{font-size:34px}.tasks.fit .card .tt{font-size:19px}.tasks.fit .card .pt{font-size:14px}
+ .tasks.fit .card .ck{width:44px;height:44px;font-size:24px;border-width:3px}
+}
 </style>
 </head>
 <body>
