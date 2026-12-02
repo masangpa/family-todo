@@ -1,7 +1,7 @@
 /* 우리집 할 일 점수 - 서비스 워커 (오프라인 실행 담당)
    앱을 고친 뒤 올릴 때는 아래 VERSION 숫자를 꼭 올려 주세요. (예: 1.0.1 -> 1.0.2)
    그래야 아이패드가 새 버전을 받아요. */
-const VERSION = '1.0.12';
+const VERSION = '1.0.13';
 const CACHE = 'family-todo-' + VERSION;
 const ASSETS = [
   './',
