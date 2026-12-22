@@ -627,7 +627,8 @@ body,#app{background:var(--tint)}
 .sth.mic{background:#1d1b20;color:#fff;flex:1.5}.sth.mic.on{background:#cf3b42;animation:stpl 1s infinite}@keyframes stpl{50%{box-shadow:0 0 0 10px rgba(207,59,66,.25)}}
 .stf{flex:1;border-radius:30px;background:linear-gradient(#2a2370,#6b4bc7);color:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:14px}.stf>*{position:relative}
 .stf h1{font-weight:400;font-size:clamp(30px,calc(var(--vw,1vw)*4.8),50px);margin:0;line-height:1.1}.stf p{margin:0;font-size:22px}.stf .r{display:flex;align-items:center;gap:26px}.stf .stg{width:min(170px,calc(var(--vh,1vh)*23))}.stf .stz{width:min(220px,calc(var(--vh,1vh)*29))}.stf .stz path{stroke:#4a3aa0;fill:#8f7be0}.stf .stz .f{fill:#ffc31a}
-.stf .fa{position:absolute;top:-40px;font-size:30px;animation:stfa 3s linear infinite}@keyframes stfa{to{transform:translateY(calc(var(--vh,1vh)*115)) rotate(360deg)}}
+.stf .fa{position:absolute;top:-40px;font-size:30px;animation:stfa 3s linear infinite}.stb small{display:block;font-size:17px;line-height:1.1}.stfb{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}.stfb .stb{color:var(--ink)}.stfb .stb.w{background:#ffc31a;color:#3d2c00}
+@keyframes stfa{to{transform:translateY(calc(var(--vh,1vh)*115)) rotate(360deg)}}
 .stg.hp{animation:stjp .5s ease-in-out 3 alternate}@keyframes stjp{to{transform:translateY(-16px) rotate(4deg)}}
 .stg.tk .mo{animation:stmo .22s infinite alternate;transform-origin:60px 76px}@keyframes stmo{to{transform:scaleY(.25)}}.stg .ey{animation:stbl 4s infinite;transform-origin:60px 56px}@keyframes stbl{0%,95%,100%{transform:none}97%{transform:scaleY(.1)}}
 .stl2{display:flex;gap:4px;background:#e6e8ee;border-radius:12px;padding:4px}.stl2 button{min-height:44px;padding:0 14px;border-radius:9px;font-weight:700;font-size:14px;color:#5b6275}.stl2 button.on{background:#fff;color:#1f2430;font-weight:900}
@@ -1486,6 +1487,8 @@ function sInit(){const o=S.study=S.study&&typeof S.study==='object'?S.study:{};[
   S.tasks.push({id:uid(),title:'공부 모험',emoji:'🏝️',points:STARS2,userId:u.id,days:WK.slice(),active:true,auto:'study',from:ymd(x)})});
  sStop();ST=null}
 function sS(u,d=todayStr()){const L=S.study.log[d]=S.study.log[d]||{};return L[u]=L[u]||{done:0,ms:0,r:[]}}
+const sCap=()=>{const v=S.study.cap;return Number.isInteger(v)&&v>=0?v:2},sLeft=u=>Math.max(0,sCap()-(sS(u).x||0)); /* 더 공부하기: 하루에 보너스 별을 받는 횟수 */
+const sNow=u=>{const st=sS(u);return st.xl?st.xd||0:st.done}; /* 지금 도는 바퀴에서 지난 섬 수. xl: 더 공부하는 중, xd: 그 바퀴의 섬 수, x: 다 돈 바퀴 수 */
 const sTask=u=>{const t=autoT('study',u);return t&&dayTasks(u,todayStr()).includes(t)?t:null};
 
 const sR=n=>Math.floor(Math.random()*n),sPick=a=>a[sR(a.length)],sShuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=sR(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1543,8 +1546,8 @@ const sFirst=()=>{const w=sPick(SW),L=w[1][0].toUpperCase(),o=sShuf([...'ABCDEFG
 const SQ={baby:{ma:{1:[sCnt(2,5),sMore(3),sCnt(3,6)],2:[sCnt(3,10),sAddP(4,3),sMore(2)],3:[sCnt(9,15),sAddP(5,5),sEat]},en:{1:[sWord,sColor,sSayQ(SY1)],2:[sWord,sColor,sSayQ(SY1),sWord],3:[sTwo,sFirst,sSayQ(SY2)]}},
  kid:{ma:{1:[sSmall,sTimes(2,3),sSmall],2:[sPlus,sMinus,sTimes(2,5)],3:[sTimes(6,9),sClock,sCoin,sMinus]},en:{1:[sWord,sRep(SRE2),sSayQ(SY1)],2:[sSent(SS2),sRep(SRE2),sSayQ(SY2)],3:[sSent(SS3),sRep(SRE3),sSayQ(SY3)]}}};
 const sLv=(u,s)=>Math.min(3,Math.max(1,+S.study.lv[u][s]||2));
-function sRound(u,stop){const sub=STOPS[stop][0],n=sN(u),set=SQ[sBaby(u)?'baby':'kid'],seen=S.study.seen[u]=Array.isArray(S.study.seen[u])?S.study.seen[u]:[],out=[];
- for(let i=0;i<n;i++){const s=sub==='mix'?(i%2?'en':'ma'):sub,b=set[s][sLv(u,s)],k=stop+(sub==='mix'?i>>1:i);let q;
+function sRound(u,stop,more){const sub=STOPS[stop][0],n=sN(u),set=SQ[sBaby(u)?'baby':'kid'],seen=S.study.seen[u]=Array.isArray(S.study.seen[u])?S.study.seen[u]:[],out=[];
+ for(let i=0;i<n;i++){const s=sub==='mix'?(i%2?'en':'ma'):sub,b=set[s][sLv(u,s)],k=stop+(more||0)+(sub==='mix'?i>>1:i);let q;
   for(let g=0;g<60;g++){q=b[k%b.length](u);if(g<40?!seen.includes(q.key):!out.some(x=>x.key===q.key))break} /* 요즘 푼 문제는 되도록 피해요 */
   seen.push(q.key);q.sub=s;if(q.opts)q.opts=sShuf(q.opts.map(o=>typeof o==='object'?o:{v:o,h:o}));if(q.say){q.ask=[['나를 따라 말해 봐!','ko'],[q.say[0],'en']];q.pic=`<span class="q">${q.say[1]}</span><span class="en">${q.say[0]}</span>`;q.lang='en'}out.push(q)}
  while(seen.length>45)seen.shift();return out}
@@ -1573,12 +1576,13 @@ const sMong=(c='')=>`<svg class="stg ${c}" viewBox="0 0 120 120" aria-hidden="tr
 const sStar=(n,nw)=>{const P=(r,a)=>{const t=(a-90)*Math.PI/180;return(50+r*Math.cos(t)).toFixed(1)+' '+(52+r*Math.sin(t)).toFixed(1)};return `<svg class="stz ${n>=5?'all':''}" viewBox="0 0 100 100" role="img" aria-label="별 조각 ${n}개">${[0,1,2,3,4].map(i=>`<path class="${i<n?'f':''} ${nw&&i===n-1?'n':''}" d="M50 52L${P(24,i*72-36)}L${P(50,i*72)}L${P(24,i*72+36)}Z"/>`).join('')}</svg>`};
 const SSC=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H100V20H0z" fill="#bfe9fb"/><path d="M0 22Q12 10 26 20T52 19T78 20T100 16V34H0z" fill="#a3dff5"/><path d="M0 88Q25 82 50 88T100 87V100H0z" fill="#6fc6ea"/>${SPOS.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y+9}" rx="12.5" ry="10" fill="#f6dfa0"/><ellipse cx="${x}" cy="${y+6.5}" rx="11" ry="8.5" fill="${i===4?'#ffb35c':i%2?'#62c98a':'#8fd46b'}"/>`).join('')}<path d="M15 78C22 78 24 44 33 44S43 77 52 77S61 42 70 42S80 74 87 74" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1 13" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
 function renderStudy(){const u=U(V.user);theme(u);if(!ST||ST.u!==u.id||ST.d!==todayStr()){sStop();ST={v:'map',u:u.id,d:todayStr()}}
- const n=sS(u.id).done,t=sTask(u.id);let sub,b;
- if(ST.v==='play'){sub=STOPS[ST.stop][1];b=sPlayHTML()}
- else if(ST.v==='fin'){const all=n>=5;sub='참 잘했어요';b=`<div class="stf">${Array.from({length:all?16:8},(_,i)=>`<span class="fa" style="left:${(i*37+9)%96}%;animation-delay:-${(i*.37).toFixed(2)}s">${['⭐','🎉','🌟','💛'][i%4]}</span>`).join('')}<div class="r">${sMong('hp')}${sStar(n,true)}</div><h1>${all?'별이 완성됐어요!':'별 조각을 찾았어요!'}</h1><p>${all?(ST.got?`‘${esc(ST.got.title)}’ 별 +${ST.got.points} 받았어요`:'오늘 공부 끝! 정말 멋져요'):`${5-n}조각만 더 모으면 별이 돼요`}</p><button class="stb" data-st="${all?'todo':'home'}">${all?'야호!':'다음 섬으로'}</button></div>`}
- else{sub=n>=5?'오늘 모험을 다 했어요':'하루 5분, 섬 다섯 곳을 지나요';
+ const n=sNow(u.id),lap=!!sS(u.id).xl,t=sTask(u.id);let sub,b;
+ const lf=sLeft(u.id),more=c=>`<button class="stb ${c}" data-st="more">더 공부하기${lf?'<small>별 +1</small>':''}</button>`;
+ if(ST.v==='play'){sub=(ST.x?'더 공부하기 · ':'')+STOPS[ST.stop][1];b=sPlayHTML()}
+ else if(ST.v==='fin'){const all=n>=5,X=ST.x&&all;sub='참 잘했어요';b=`<div class="stf">${Array.from({length:all?16:8},(_,i)=>`<span class="fa" style="left:${(i*37+9)%96}%;animation-delay:-${(i*.37).toFixed(2)}s">${['⭐','🎉','🌟','💛'][i%4]}</span>`).join('')}<div class="r">${sMong('hp')}${sStar(n,!X)}</div><h1>${X?(ST.got?'보너스 별 +1 받았어요!':'더 공부하다니 멋져요!'):all?'별이 완성됐어요!':'별 조각을 찾았어요!'}</h1><p>${X?(lf?`보너스 별을 ${lf}번 더 받을 수 있어요`:'오늘 받을 보너스 별은 다 받았어요'):all?(ST.got?`‘${esc(ST.got.title)}’ 별 +${ST.got.points} 받았어요`:'오늘 공부 끝! 정말 멋져요'):`${5-n}조각만 더 모으면 별이 돼요`}</p><div class="stfb"><button class="stb" data-st="${all?'todo':'home'}">${X?'그만하기':all?'야호!':'다음 섬으로'}</button>${all?more('w'):''}</div></div>`}
+ else{sub=lap?'더 공부하기 · 섬 다섯 곳':n>=5?'오늘 모험을 다 했어요':'하루 5분, 섬 다섯 곳을 지나요';
   b=`<div class="stm">${SSC}${STOPS.map((s,i)=>`<button class="sti ${i<n?'dn':i===n?'cu':''}" style="left:${SPOS[i][0]}%;top:${SPOS[i][1]}%" data-st="go" ${i===n?'':'disabled'} aria-label="${i+1}번째 ${s[1]}${i<n?' 끝':''}">${i===n?sMong():''}<span class="d">${i<n?SV(IC.check,44,3.4):s[2]}</span><b>${s[1]}</b></button>`).join('')}</div>
-  <div class="sts"><div class="stc">${sStar(n)}<b>${n>=5?'별 완성!':`조각 ${n} / 5`}</b><span>${n>=5?'내일 또 만나요':t?`다섯 조각을 모으면<br>별 +${t.points}`:'오늘은 연습하는 날이에요'}</span></div>${n<5?`<button class="stb" data-st="go">${n?'이어서':'출발!'}</button>`:''}</div>`}
+  <div class="sts"><div class="stc">${sStar(n)}<b>${n>=5?'별 완성!':`조각 ${n} / 5`}</b><span>${n>=5?(lf?`더 공부하면 보너스 별!<br>오늘 ${lf}번 남았어요`:'보너스 별도 다 받았어요<br>내일 또 만나요'):lap?(lf?'다섯 조각을 모으면<br>보너스 별 +1':'별 없이 더 공부해요'):t?`다섯 조각을 모으면<br>별 +${t.points}`:'오늘은 연습하는 날이에요'}</span></div>${n<5?`<button class="stb" data-st="go">${n?'이어서':'출발!'}</button>`:more('')}</div>`}
  const left=`<div class="kd"><div><div class="kdt">공부 모험</div><div class="kdw">${sub}</div></div></div>`;
  $('#app').innerHTML=RAIL()+`<div class="pane">${kidTop(left,x=>{const k=sS(x.id).done;return `${k>=5?SV(IC.check,20,3.2):''}<b class="kpc">${k}/5</b>`})}<div class="stw">${b}</div></div>`}
 function sPlayHTML(){const q=ST.qs[ST.i],m=ST.msg||[q.ask[0][0],q.say?q.say[2]:''],mt=q.say?'따라 말하기':'말로 답하기';
@@ -1587,7 +1591,8 @@ function sPlayHTML(){const q=ST.qs[ST.i],m=ST.msg||[q.ask[0][0],q.say?q.say[2]:'
  <div class="ste">${q.say?'<button class="stb" style="flex:1" data-st="said">말했어요!</button>':q.opts.map((o,i)=>`<button class="sto ${q.tx?'tx':''} ${ST.no.includes(i)?'no':ST.lock&&o.v===q.a?'yes':''}" data-st="opt" data-i="${i}" ${ST.no.includes(i)?'disabled':''} ${q.num||q.tx?'':`aria-label="${i+1}번 카드"`}>${o.h}</button>`).join('')}</div>
  <div class="stk"><button class="sth" data-st="again"><span>🔊</span><span>다시 듣기</span></button>${q.noMic||!sMicOK()?'':`<button class="sth mic" data-st="mic" data-t="${mt}"><span>🎤</span><span>${mt}</span></button>`}</div></div>`}
 function sShow(){sStop();Object.assign(ST,{v:'play',no:[],lock:false,msg:null});render();const q=ST.qs[ST.i];sSpeak(ST.i===0?[[sCall(U(ST.u).name)+'!','ko'],...q.ask]:q.ask)}
-function sGo(){const n=sS(ST.u).done;if(n>=5)return;Object.assign(ST,{stop:n,i:0,res:[],t0:Date.now(),qs:sRound(ST.u,n)});save();sShow()}
+function sGo(){const st=sS(ST.u),n=sNow(ST.u);if(n>=5)return;Object.assign(ST,{x:!!st.xl,stop:n,i:0,res:[],t0:Date.now(),qs:sRound(ST.u,n,st.xl?1+(st.x||0):0)});save();sShow()}
+function sMore1(){const st=sS(ST.u);if(st.done<5)return;if(!st.xl){st.xl=1;st.xd=0}sGo()}
 function sMsg(a,b=''){ST.msg=[a,b];const e=$('.stu');if(e){e.children[0].textContent=a;e.children[1].textContent=b}}
 function sAnswer(i){const q=ST.qs[ST.i],o=q.opts&&q.opts[i],el=document.querySelectorAll('.sto')[i];if(!o||ST.lock||ST.no.includes(i))return;
  if(o.v===q.a){if(el)el.classList.add('yes');return sRight()}
@@ -1597,18 +1602,25 @@ function sAnswer(i){const q=ST.qs[ST.i],o=q.opts&&q.opts[i],el=document.querySel
 function sRight(){if(ST.lock)return;const me=ST,q=ST.qs[ST.i];sStop();ST.lock=true;if(!q.say)ST.res.push({s:q.sub,f:ST.no.length===0?1:0});tone([523,659,784]);
  const m=$('.stt .stg');if(m)m.classList.add('hp');sMsg(q.say?'목소리 최고야!':q.yes);
  sSpeak(q.say?[['목소리 최고야!','ko']]:[[q.yes,q.yl||'ko']],()=>sLater(()=>{if(ST!==me||V.menu!=='study')return;ST.i++;ST.i<ST.qs.length?sShow():sFinish()},500))}
-function sFinish(){sStop();const u=ST.u,st=sS(u),nm=sCall(U(u).name);if(st.done===ST.stop){st.done++;st.ms+=Math.min(300000,Date.now()-ST.t0);st.r.push(...ST.res)}
+function sFinishX(){sStop();const u=ST.u,st=sS(u),nm=sCall(U(u).name);if(!st.xl||st.xd!==ST.stop){ST=null;return render()}
+ st.xd++;st.ms+=Math.min(300000,Date.now()-ST.t0);st.r.push(...ST.res);ST.v='fin';ST.got=null;const all=st.xd>=5;
+ if(all){ST.got=sLeft(u)>0;st.x=(st.x||0)+1;st.xl=0;st.xd=0;if(ST.got)S.extras.push({id:uid(),userId:u,date:todayStr(),datetime:nowStr(),reason:'더 공부하기',points:1,canceled:false,kind:'study'})}
+ save();render();tone(all?[523,659,784,1047]:[523,784,1047]);sSpeak([[all?nm+(ST.got?', 보너스 별을 받았어!':', 더 공부하다니 정말 멋져!'):`${nm}, 잘했어! 별 조각을 찾았어!`,'ko']])}
+function sFinish(){if(ST.x)return sFinishX();sStop();const u=ST.u,st=sS(u),nm=sCall(U(u).name);if(st.done===ST.stop){st.done++;st.ms+=Math.min(300000,Date.now()-ST.t0);st.r.push(...ST.res)}
  const all=st.done>=5;ST.v='fin';ST.got=null;
  if(all&&!st.at){st.at=nowStr().slice(11);sLevel(u,st);const t=sTask(u),had=t&&isChecked(todayStr(),u,t.id);if(t&&!had){rDone('study',u);ST.got={title:t.title,points:t.points}}}
  save();render();tone(all?[523,659,784,1047]:[523,784,1047]);sSpeak([[all?`${nm}, 별이 완성됐어! 오늘 공부 끝!`:`${nm}, 잘했어! 별 조각을 찾았어!`,'ko']])}
 function sLevel(u,st){['en','ma'].forEach(s=>{const r=st.r.filter(x=>x.s===s);if(!r.length)return;const p=r.filter(x=>x.f).length/r.length,L=S.study.lv[u],K=S.study.up[u];
  if(p>=.8){if(++K[s]>=2){K[s]=0;if(L[s]<3)L[s]=sLv(u,s)+1}}else{K[s]=0;if(p<.5&&L[s]>1)L[s]=sLv(u,s)-1}})}
-function sReset(u){if(!rUncheck('study',u))return;const L=S.study.log[todayStr()];if(L)delete L[u];if(ST&&ST.u===u){sStop();ST=null}save();toast('🔄 '+U(u).name+'의 공부를 처음으로 되돌렸어요');renderModal();render()}
+function sReset(u){const xs=XS(u).filter(x=>x.kind==='study'&&x.date===todayStr());xs.forEach(x=>x.canceled=true);const back=()=>xs.forEach(x=>x.canceled=false);
+ if(!rUncheck('study',u))return back();if(bal(u)<0){back();const t=sTask(u),L=sS(u);if(t&&L.done>=5&&!isChecked(todayStr(),u,t.id))rDone('study',u);return toast('별을 이미 써서 되돌릴 수 없어요')}
+ const L=S.study.log[todayStr()];if(L)delete L[u];if(ST&&ST.u===u){sStop();ST=null}save();toast('🔄 '+U(u).name+'의 공부를 처음으로 되돌렸어요');renderModal();render()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-st]');if(!b)return;const a=b.dataset.st;
  if(a==='lv'){S.study.lv[b.dataset.u][b.dataset.s]=+b.dataset.v;S.study.up[b.dataset.u][b.dataset.s]=0;save();return renderModal()}
+ if(a==='cap'){S.study.cap=Math.min(5,Math.max(0,sCap()+ +b.dataset.v));save();renderModal();return render()}
  if(a==='mict'){S.study.mic=b.dataset.v==='1';save();renderModal();return render()}
  if(!ST||V.menu!=='study')return;
- if(a==='go')sGo();else if(a==='home'){sStop();ST=null;render()}else if(a==='todo'){V.menu='todo';V.date=todayStr();render()}
+ if(a==='go')sGo();else if(a==='more')sMore1();else if(a==='home'){sStop();ST=null;render()}else if(a==='todo'){V.menu='todo';V.date=todayStr();render()}
  else if(ST.v!=='play')return;else if(a==='opt')sAnswer(+b.dataset.i);else if(a==='said')sRight();
  else if(a==='again'){if(!ST.lock){sStop();sSpeak(ST.qs[ST.i].ask)}}else if(a==='mic'){if(!ST.lock)sListen()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&ST){sSay++;sMicStop();try{sSy&&sSy.cancel()}catch(e){}}});
@@ -1616,8 +1628,8 @@ function studyHTML(){const LN=['쉬움','보통','어려움'],ds=[];for(let i=0;
  const rt=(st,s)=>{const r=(st.r||[]).filter(x=>x.s===s);return r.length?`${r.filter(x=>x.f).length} / ${r.length}`:'-'};
  return S.users.map(u=>{const rows=ds.map(d=>[d,(S.study.log[d]||{})[u.id]]).filter(x=>x[1]&&x[1].done);
   return `<section class="pbox"><div class="pgh2"><b>${esc(u.name)}</b></div>${[['en','영어'],['ma','수학']].map(([s,l])=>`<div class="prow"><span class="pnm">${l} 난이도</span><span class="stl2" role="group" aria-label="${l} 난이도">${LN.map((x,i)=>`<button class="${sLv(u.id,s)===i+1?'on':''}" aria-pressed="${sLv(u.id,s)===i+1}" data-st="lv" data-u="${u.id}" data-s="${s}" data-v="${i+1}">${x}</button>`).join('')}</span></div>`).join('')}
-  <div class="std h"><span>날짜</span><span>섬</span><span>영어</span><span>수학</span><span>걸린 시간</span></div>${rows.map(([d,st])=>`<div class="std"><span>${+d.slice(5,7)}/${+d.slice(8)}</span><span>${st.done} / 5</span><span>${rt(st,'en')}</span><span>${rt(st,'ma')}</span><span>${Math.floor(st.ms/60000)}분 ${Math.floor(st.ms%60000/1000)}초</span></div>`).join('')||'<div class="pdn">최근 7일 동안 공부한 기록이 없어요</div>'}</section>`}).join('')+
- `<section class="pbox pf"><b>알아 두세요</b><p class="pnote" style="text-align:left;font-size:15px;line-height:1.6">영어·수학 칸은 한 번에 맞힌 문제 수예요. 따라 말하기는 세지 않아요.<br>이틀 이어서 열에 여덟 넘게 맞히면 한 단계 어려워지고, 절반도 못 맞히면 한 단계 쉬워져요.</p>${sSR&&!sFrame?`<div class="prow" style="padding:10px 0"><span class="pnm">마이크로 답하기 <small>· 아이패드가 허락하지 않으면 저절로 꺼져요</small></span><span class="stl2"><button class="${sMicOK()?'on':''}" data-st="mict" data-v="1">켬</button><button class="${sMicOK()?'':'on'}" data-st="mict" data-v="0">끔</button></span></div>`:''}</section>`}
+  <div class="std h"><span>날짜</span><span>섬</span><span>영어</span><span>수학</span><span>걸린 시간</span></div>${rows.map(([d,st])=>`<div class="std"><span>${+d.slice(5,7)}/${+d.slice(8)}</span><span>${st.done} / 5${st.x?` · 더 ${st.x}번`:''}</span><span>${rt(st,'en')}</span><span>${rt(st,'ma')}</span><span>${Math.floor(st.ms/60000)}분 ${Math.floor(st.ms%60000/1000)}초</span></div>`).join('')||'<div class="pdn">최근 7일 동안 공부한 기록이 없어요</div>'}</section>`}).join('')+
+ `<section class="pbox pf prule"><div class="prr"><span><b>더 공부하기 보너스 별</b><small>공부 모험을 다 한 뒤 한 번 더 할 때마다 별 1개 · 하루에 받을 수 있는 횟수 · 두 아이 모두 같아요</small></span><div class="step"><button data-st="cap" data-v="-1" aria-label="횟수 줄이기">−</button><input readonly value="${sCap()}" aria-label="하루 보너스 별 횟수"><button data-st="cap" data-v="1" aria-label="횟수 늘리기">＋</button></div></div></section><section class="pbox pf"><b>알아 두세요</b><p class="pnote" style="text-align:left;font-size:15px;line-height:1.6">영어·수학 칸은 한 번에 맞힌 문제 수예요. 따라 말하기는 세지 않아요.<br>이틀 이어서 열에 여덟 넘게 맞히면 한 단계 어려워지고, 절반도 못 맞히면 한 단계 쉬워져요.</p>${sSR&&!sFrame?`<div class="prow" style="padding:10px 0"><span class="pnm">마이크로 답하기 <small>· 아이패드가 허락하지 않으면 저절로 꺼져요</small></span><span class="stl2"><button class="${sMicOK()?'on':''}" data-st="mict" data-v="1">켬</button><button class="${sMicOK()?'':'on'}" data-st="mict" data-v="0">끔</button></span></div>`:''}</section>`}
 migrate();applySet();settle();render();night();loadWx();alarmChk();setInterval(tick1,1000);setInterval(()=>loadWx(),10*60000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>{if(!navigator.serviceWorker.controller&&!window.__swReg){window.__swReg=1;navigator.serviceWorker.register('sw.js').catch(()=>{})}})}
 </script>
